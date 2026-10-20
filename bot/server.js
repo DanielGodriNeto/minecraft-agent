@@ -8,7 +8,7 @@ const { spawn, execFileSync } = require('node:child_process')
 const SERVER_DIR = path.join(__dirname, '..', 'server')
 const WORLD = path.join(SERVER_DIR, 'diamonds')
 const PRISTINE = path.join(SERVER_DIR, 'snapshots', 'diamonds-pristine')
-const START_MS = 300000
+const START_MS = 150000 // a healthy start takes ~16 s; the 2026-10-11 hang at the Mojang session lookup never recovered
 const BASE_PORT = 25565
 const HEAP_GB = Number(process.env.MC_HEAP_GB) || 6 // per instance (MC_HEAP_GB overrides); start.sh is separate
 const TOTAL_HEAP_GB = 24 // all instances together, leaves the rest of the RAM to the OS and the bots
@@ -79,7 +79,15 @@ function waitForLine(lines, pattern, ms) {
   })
 }
 
-async function startServer(props = 'diamonds', { dir = SERVER_DIR, port = BASE_PORT, heapGb = HEAP_GB } = {}) {
+async function startServer(props = 'diamonds', opts = {}) {
+  try { return await startServerOnce(props, opts) } catch (e) {
+    if (!/timeout waiting/.test(e.message)) throw e
+    console.error(`server start timed out, retrying once: ${e.message}`)
+    return startServerOnce(props, opts)
+  }
+}
+
+async function startServerOnce(props, { dir = SERVER_DIR, port = BASE_PORT, heapGb = HEAP_GB }) {
   if (dir !== SERVER_DIR) prepareInstance(dir, props, port)
   const proc = spawn('java', [...javaArgs(heapGb), '--config', `${props}.properties`], { cwd: dir, stdio: ['pipe', 'pipe', 'inherit'] })
   const lines = readline.createInterface({ input: proc.stdout })

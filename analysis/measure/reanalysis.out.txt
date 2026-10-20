@@ -1,0 +1,57 @@
+| experiment | status | n | b(on only) | c(off only) | McNemar p | Holm p | d banked [95% boot CI] | verdict | MDE(80%) | pairs for obs. effect | Wilcoxon dia p | Wilcoxon deaths p | dia off/on | med dT first bank (n) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| reserve | rejected | 24 | 3 | 4 | 1.000 | 1.000 | -4.2pp [-25.0, 16.7] | inconclusive | 30.9pp | 1319 | 0.706 | 0.906 | 46/40 | n/a (0) |
+| shaft | adopted | 24 | 5 | 2 | 0.453 | 1.000 | 12.5pp [-8.3, 33.3] | inconclusive | 30.9pp | 147 | 0.052 | 0.695 | 22/50 | n/a (0) |
+| crowdflee | adopted | 24 | 9 | 5 | 0.424 | 1.000 | 16.7pp [-12.5, 45.8] | inconclusive | 43.7pp | 165 | 0.931 | 0.728 | 32/33 | n/a (0) |
+| procs3 | other | 12 | 0 | 0 | 1.000 | 1.000 | 0.0pp [0.0, 0.0] | inconclusive | 0.0pp | inf | n/a | n/a | 0/0 | n/a (0) |
+| nightBundle | adopted | 24 | 5 | 2 | 0.453 | 1.000 | 12.5pp [-8.3, 33.3] | inconclusive | 30.9pp | 147 | 0.013 | 0.021 | 47/118 | n/a (0) |
+| localSurface | rejected | 24 | 2 | 5 | 0.453 | 1.000 | -12.5pp [-33.3, 8.3] | inconclusive | 30.9pp | 147 | 0.074 | 0.347 | 98/50 | n/a (0) |
+| pickFirst | rejected | 48 | 8 | 8 | 1.000 | 1.000 | 0.0pp [-16.7, 16.7] | inconclusive | 23.3pp | inf | 0.893 | 0.724 | 192/191 | n/a (0) |
+| hazardGrace | other | 48 | 13 | 1 | 0.002 | 0.048 | 25.0pp [12.5, 39.6] | helpful | 21.8pp | 37 | 0.112 | 0.432 | 129/186 | n/a (0) |
+| watchdog1 | rejected | 46 | 5 | 9 | 0.424 | 1.000 | -8.7pp [-26.1, 6.5] | inconclusive | 22.8pp | 316 | 0.281 | 0.119 | 140/181 | n/a (0) |
+| watchdog3 | rejected | 48 | 8 | 8 | 1.000 | 1.000 | 0.0pp [-16.7, 16.7] | inconclusive | 23.3pp | inf | 0.167 | 0.076 | 207/149 | n/a (0) |
+| watchdog5 | rejected | 48 | 6 | 16 | 0.052 | 1.000 | -20.8pp [-39.6, -2.1] | harmful | 27.4pp | 83 | 0.061 | 0.156 | 197/118 | n/a (0) |
+| recovery | rejected | 96 | 17 | 12 | 0.458 | 1.000 | 5.2pp [-6.3, 15.6] | inconclusive | 15.7pp | 875 | 0.069 | 0.811 | 329/406 | n/a (0) |
+| branchY-53 | rejected | 48 | 8 | 9 | 1.000 | 1.000 | -2.1pp [-18.8, 14.6] | inconclusive | 24.1pp | 6406 | 0.850 | 0.374 | 179/192 | n/a (0) |
+| drownCap | rejected | 48 | 0 | 6 | 0.031 | 0.781 | -12.5pp [-20.8, -4.2] | harmful | 14.3pp | 63 | 0.591 | 0.099 | 202/238 | n/a (0) |
+| stationAbove | rejected | 48 | 6 | 7 | 1.000 | 1.000 | -2.1pp [-16.7, 12.5] | inconclusive | 21.0pp | 4899 | 0.315 | 0.325 | 209/190 | n/a (0) |
+| spawnEscape | rejected | 24 | 1 | 2 | 1.000 | 1.000 | -4.2pp [-16.7, 8.3] | inconclusive | 20.2pp | 566 | 0.205 | 0.691 | 81/114 | n/a (0) |
+| veinScan | rejected | 64 | 12 | 10 | 0.832 | 1.000 | 3.1pp [-10.9, 17.2] | inconclusive | 20.5pp | 2764 | 0.000 | 0.773 | 237/850 | n/a (0) |
+| earlyBank | rejected | 26 | 3 | 2 | 1.000 | 1.000 | 3.8pp [-11.5, 19.2] | inconclusive | 24.1pp | 1021 | 0.397 | 0.002 | 94/79 | n/a (0) |
+| spawnWalk | rejected | 48 | 9 | 8 | 1.000 | 1.000 | 2.1pp [-14.6, 18.8] | inconclusive | 24.1pp | 6406 | 0.552 | 0.816 | 179/151 | n/a (0) |
+| pickReady | rejected | 24 | 1 | 5 | 0.219 | 1.000 | -16.7pp [-37.5, 0.0] | inconclusive | 28.6pp | 71 | 0.056 | 0.460 | 103/68 | n/a (0) |
+| gift:armor | other | 24 | 3 | 6 | 0.508 | 1.000 | -12.5pp [-37.5, 12.5] | inconclusive | 35.0pp | 189 | 0.117 | 0.314 | 176/111 | -0.5 (14) |
+| gift:spare | other | 24 | 3 | 2 | 1.000 | 1.000 | 4.2pp [-12.5, 20.8] | inconclusive | 26.1pp | 943 | 0.444 | 0.881 | 176/146 | -5.5 (18) |
+| gift:fortune2 | other | 24 | 3 | 5 | 0.727 | 1.000 | -8.3pp [-29.2, 16.7] | inconclusive | 33.0pp | 377 | 0.498 | 0.723 | 176/179 | -2.0 (15) |
+| gift:diamondpick | other | 24 | 3 | 1 | 0.625 | 1.000 | 8.3pp [-8.3, 25.0] | inconclusive | 23.3pp | 189 | 0.917 | 0.306 | 176/173 | 1.0 (19) |
+| earlySeal | rejected | 48 | 6 | 5 | 1.000 | 1.000 | 2.1pp [-12.5, 16.7] | inconclusive | 19.4pp | 4145 | 0.722 | 0.100 | 347/336 | 0.0 (35) |
+| SPAREPICK | rejected | 24 | 4 | 3 | 1.000 | 1.000 | 4.2pp [-16.7, 25.0] | inconclusive | 30.9pp | 1319 | 0.614 | 0.049 | 139/174 | -3.0 (14) |
+
+Skipped: 
+- NOTOOLFIX (NOTOOLFIX=0 vs NOTOOLFIX=1): 0 shared valid pairs, an arm has no valid rows
+
+## Conclusion
+
+26 experiments analysed: 23 inconclusive, 2 harmful, 1 helpful (95% paired-bootstrap CI on banked-rate difference). Holm-significant (p<.05): hazardGrace. Median MDE across experiments: 24.1pp.
+
+Previously rejected/left-off switches: 17; inconclusive 15; harmful watchdog5, drownCap; helpful none.
+
+Inconclusive rejected switches ranked by observed banked-rate effect (on - off); "pairs needed" = pairs to detect that effect at 80% power:
+
+1. recovery: 5.2pp [-6.3, 15.6], n=96, b/c=17/12, dia 329->406, pairs needed 875
+2. SPAREPICK: 4.2pp [-16.7, 25.0], n=24, b/c=4/3, dia 139->174, pairs needed 1319
+3. earlyBank: 3.8pp [-11.5, 19.2], n=26, b/c=3/2, dia 94->79, pairs needed 1021
+4. veinScan: 3.1pp [-10.9, 17.2], n=64, b/c=12/10, dia 237->850, pairs needed 2764
+5. spawnWalk: 2.1pp [-14.6, 18.8], n=48, b/c=9/8, dia 179->151, pairs needed 6406
+6. earlySeal: 2.1pp [-12.5, 16.7], n=48, b/c=6/5, dia 347->336, pairs needed 4145
+7. pickFirst: 0.0pp [-16.7, 16.7], n=48, b/c=8/8, dia 192->191, pairs needed inf (zero effect) (observed effect not positive: low priority)
+8. watchdog3: 0.0pp [-16.7, 16.7], n=48, b/c=8/8, dia 207->149, pairs needed inf (zero effect) (observed effect not positive: low priority)
+9. branchY-53: -2.1pp [-18.8, 14.6], n=48, b/c=8/9, dia 179->192, pairs needed 6406 (observed effect not positive: low priority)
+10. stationAbove: -2.1pp [-16.7, 12.5], n=48, b/c=6/7, dia 209->190, pairs needed 4899 (observed effect not positive: low priority)
+11. reserve: -4.2pp [-25.0, 16.7], n=24, b/c=3/4, dia 46->40, pairs needed 1319 (observed effect not positive: low priority)
+12. spawnEscape: -4.2pp [-16.7, 8.3], n=24, b/c=1/2, dia 81->114, pairs needed 566 (observed effect not positive: low priority)
+13. watchdog1: -8.7pp [-26.1, 6.5], n=46, b/c=5/9, dia 140->181, pairs needed 316 (observed effect not positive: low priority)
+14. localSurface: -12.5pp [-33.3, 8.3], n=24, b/c=2/5, dia 98->50, pairs needed 147 (observed effect not positive: low priority)
+15. pickReady: -16.7pp [-37.5, 0.0], n=24, b/c=1/5, dia 103->68, pairs needed 71 (observed effect not positive: low priority)
+
+Rejected switches with a diamond-count or death signal (Wilcoxon p<0.1, uncorrected; banked rate alone shows little): localSurface (dia 98->50, p=0.074; deaths p=0.347); watchdog3 (dia 207->149, p=0.167; deaths p=0.076); watchdog5 (dia 197->118, p=0.061; deaths p=0.156); recovery (dia 329->406, p=0.069; deaths p=0.811); drownCap (dia 202->238, p=0.591; deaths p=0.099); veinScan (dia 237->850, p=0.000; deaths p=0.773); earlyBank (dia 94->79, p=0.397; deaths p=0.002); pickReady (dia 103->68, p=0.056; deaths p=0.460); earlySeal (dia 347->336, p=0.722; deaths p=0.100); SPAREPICK (dia 139->174, p=0.614; deaths p=0.049)
