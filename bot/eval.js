@@ -159,7 +159,7 @@ function parseInstances(arg, totalMemGb = os.totalmem() / 2 ** 30) {
 function pickInstances(freeGb, requested = 'auto') {
   const cap = requested === 'auto' ? MAX_INSTANCES : Number(requested)
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`instances must be 'auto' or a positive integer, got ${requested}`)
-  if (Number(process.env.MC_HEAP_GB) > 0 && Number(process.env.MC_HEAP_GB) <= 2) return Math.max(1, Math.min(Math.floor((freeGb - 3) / 3), cap, MAX_INSTANCES)) // small heaps: ~3 GB per instance incl. bots, 3 GB left to the OS
+  if (Number(process.env.MC_HEAP_GB) > 0 && Number(process.env.MC_HEAP_GB) <= 2) return Math.max(1, Math.min(Math.floor((freeGb - 2.5) / 3), cap, MAX_INSTANCES)) // small heaps: ~3 GB per instance incl. bots, 3 GB left to the OS
   const fit = freeGb >= 24 ? 6 : freeGb >= 20 ? 5 : freeGb >= 16 ? 4 : freeGb >= 11 ? 3 : freeGb >= 7 ? 2 : 1
   return Math.min(fit, cap, MAX_INSTANCES)
 }
