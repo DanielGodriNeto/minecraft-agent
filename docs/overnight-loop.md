@@ -31,3 +31,11 @@ Today 4 is a hard constant, not a measured limit: `MAX_INSTANCES = 4` in `bot/ev
 2. Check CPU before raising it: log `Win32_Processor` load at the steady state of a 4-instance round and TPS at start/mid/end. More instances only help while TPS stays near 20 and load < ~85%; otherwise the extra instances just slow every run (and bias results, since runs are wall-clock). Test 5 and 6 instances on a short batch (5-10 min) before any A/B round, with `MC_HEAP_GB=2` and view-distance 4 to make room.
 3. Keep the memory guard, and extend the unit tests (`npm test`) for the new `pickInstances`/`maxInstances` values. Disk: 342 GB free, 6 x 14 GB is fine.
 Adopt only with TPS and the control arm unchanged vs the 4-instance numbers (same fidelity rule).
+
+## Morning report (user: "tell me how much the bot improved and what the servers gained in training time, consumption, etc.")
+Final tick (or any tick after a result changes it) keeps `docs/overnight-log.md` top section current with, in this order:
+1. **Bot improvement**: per switch/arm, paired deltas vs control with 95% CI and p (deposited diamonds per run, share of runs with >= 1 deposit, deaths, stuck), flagged "replicated" or "single set". State plainly when nothing is distinguishable from noise. Baselines: phase 2 gate 71/100 at 60 min; round 1 batch 1 (slots 100-111): 69% of runs with >= 1 deposit, 1.60 diamonds per run, 0.33 deaths per run at 30 min.
+2. **Server gains**: baseline = 1 instance, 60 min runs, view/sim 10, ~8-10 h for a 4-arm x 24-slot round, TPS 5-18. Now = 4 instances, 30 min, view/sim 6, ~1 h per 12-slot batch of all 4 arms, TPS ~20 after startup. Report for each experiment: instances that fit, runs per hour (completed rows / wall hours from the logs), steady-state free RAM and CPU load, TPS start/mid/end, heap used. Express the gain as a multiple (runs/hour now vs baseline) and in GB per instance.
+3. **Commits** made (hash + subject) and what is adopted vs left behind a default-off switch.
+4. Anything that failed or was lost (memory guard, harness errors).
+At the stop time also send a PushNotification ("overnight loop done, see docs/overnight-log.md").
