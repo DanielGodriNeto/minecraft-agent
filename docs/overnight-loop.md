@@ -24,3 +24,10 @@ Alternate with the bot-quality ideas above: when an eval is idle and no analysis
 - Fidelity rule: do not change simulation-distance, spawn limits, difficulty or mob rules as a "speedup". Prove a speedup keeps the bot's results: run the control arm both ways on the same fresh slots and compare deposits, deaths and TPS before adopting.
 - Measure each experiment as: instances that fit, free RAM at steady state, TPS at start/mid/end, runs per hour. Record in `docs/overnight-log.md`.
 - Adopt a perf setting only if it holds across two runs with no drop in the control arm's results. Commit each experiment separately; adopted settings go behind env vars first (default unchanged) and the user flips defaults.
+
+### Perf item 0 (user request 2026-10-21: "cannot run more than 4, improve this") - do first, when no eval is running
+Today 4 is a hard constant, not a measured limit: `MAX_INSTANCES = 4` in `bot/eval.js:26` and `bot/server.js`, plus the `fit` table in `pickInstances` (`eval.js:162`, 4 at >= 16 GB free) and `TOTAL_HEAP_GB = 24` in `maxInstances`. Real costs per instance: ~3 GB heap + ~1.3 GB of bot workers + a ~14 GB world copy on disk. Change:
+1. Make the cap and the table derive from the machine: `MAX_INSTANCES` from env (`MAX_INSTANCES`, default 4 so nothing changes), and `fit = floor((freeGb - 3) / perInstanceGb)` with `perInstanceGb = heapGb + 1.5`.
+2. Check CPU before raising it: log `Win32_Processor` load at the steady state of a 4-instance round and TPS at start/mid/end. More instances only help while TPS stays near 20 and load < ~85%; otherwise the extra instances just slow every run (and bias results, since runs are wall-clock). Test 5 and 6 instances on a short batch (5-10 min) before any A/B round, with `MC_HEAP_GB=2` and view-distance 4 to make room.
+3. Keep the memory guard, and extend the unit tests (`npm test`) for the new `pickInstances`/`maxInstances` values. Disk: 342 GB free, 6 x 14 GB is fine.
+Adopt only with TPS and the control arm unchanged vs the 4-instance numbers (same fidelity rule).
