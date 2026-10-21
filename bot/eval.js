@@ -271,7 +271,8 @@ async function runBatch(slots, minutes, difficulty, { log = RESULTS, onStart, in
   const { dir, port } = instanceSpec(instance.index, instance.total)
   restore(dir)
   const server = await startServer('diamonds', { dir, port, heapGb: heapGbFor(instance.total) })
-  await server.command('save-off', /Automatic saving is now disabled|already/i) // the world is restored from the snapshot every batch
+  // save-off is a nicety (the world is restored from the snapshot every batch): a console that is slow right after startup must not abort every instance
+  await retry(() => server.command('save-off', /Automatic saving is now disabled|already/i), 3, 5000).catch(e => console.log(`[i${instance.index + 1}] save-off failed (${e.message}), continuing`))
   const per = botsPerProc()
   const runner = per > 0
     ? procRunner(server, slots, per, { port, instance, difficulty, minutes, arm })
