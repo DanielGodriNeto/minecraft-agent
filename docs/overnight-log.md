@@ -4,3 +4,9 @@
 - 2026-10-21 12:21 round 2 (slots 124-171, 4 instances, 30 min) running; batch 1 done, TPS 5-14 at start then ~20; free RAM 5.3 GB, CPU 27%; no memory_guard events.
 - 2026-10-21 12:49 round 2 crashed after 2 batches (all 4 arms complete on slots 124-147; 7 batch lines): `Error: timeout waiting for save-off reply` at batch start killed eval. Fixed (retry x3, then continue), tests pass (`fix(eval)` commit). Re-launched slots 148-171 as `ab_round2b` (same 4 arms). Next free slot: 172.
 - 2026-10-21 13:21 ab_round2b (slots 148-171) running on 4 instances, no batch finished yet; free RAM 4.6 GB, CPU 45%, no guard events.
+- 2026-10-21 13:58 ROUND 1+2 RESULT (slots 100-111 + 124-171, 30-min runs, 4 arms in parallel, ~1 h per 12-slot batch of all arms; `analysis/measure/ab_arms.js`, output in `analysis/measure/round1_2_arms.out.txt`). Control NOTOOLFIX=0: 60 runs, 1.75 diamonds/run, 38/60 with >= 1 deposit.
+  - NIGHTDEEP=1: -0.18 dep/run [-0.83, +0.48], sign p=0.43, any-dep +13/-12, deaths -0.23/run. No effect.
+  - NOTOOLFIX=1: -0.82 dep/run [-1.55, -0.12], sign p=0.08 (not significant after Holm), any-dep +9/-17. Looks worse, not better.
+  - FIGHTFIX=1: -0.55 dep/run [-1.24, +0.14], sign p=0.16, any-dep +14/-17. No effect.
+  - Verdict: none of the three switches helps at 30 min; defaults stay OFF. 30-min runs cannot show the pickaxe wear-out (`stuck`), which is what NOTOOLFIX targets: it needs a 60-min follow-up before it is dropped.
+  - Perf: 4 instances x 12 bots, TPS 5-17 at start then 20/20, no memory_guard events, 2 eval crashes (one on a save-off timeout, fixed; ECONNRESET noise in 2b without lost rows).

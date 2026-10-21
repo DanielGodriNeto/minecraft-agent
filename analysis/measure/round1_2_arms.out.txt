@@ -1,0 +1,4 @@
+control NOTOOLFIX=0: 60 valid runs, mean dep 1.75, any dep 38
+NIGHTDEEP=1: 60 pairs | dep -0.18 [-0.85, 0.48] sign p=0.430 | any-dep +13/-12 p=1.000 | deaths -0.23 | stuck +2
+NOTOOLFIX=1: 60 pairs | dep -0.82 [-1.52, -0.13] sign p=0.081 | any-dep +9/-17 p=0.169 | deaths -0.03 | stuck +0
+FIGHTFIX=1: 58 pairs | dep -0.55 [-1.26, 0.12] sign p=0.164 | any-dep +14/-17 p=0.720 | deaths -0.05 | stuck +1
