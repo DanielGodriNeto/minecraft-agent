@@ -1,6 +1,6 @@
 # Overnight improvement loop (user-approved 2026-10-21, runs 24 h)
 
-An hourly cron tick reads this file. Hard stop: **2026-10-22 ~09:00** (check `date`); after it, delete the cron (CronList/CronDelete), write a final summary at the top of `docs/overnight-log.md`, and stop.
+An hourly cron tick reads this file. Hard stop: **2026-10-22 11:45** (check `date`); after it, delete the cron (CronList/CronDelete), write a final summary at the top of `docs/overnight-log.md`, and stop.
 
 ## Each tick (keep it cheap; no polling, no sleeping)
 1. Is an eval running? (`powershell Get-CimInstance Win32_Process` for `eval.js`.) If yes: read the tail of its log only for `[memory_guard]` lines, append one line to `docs/overnight-log.md`, end the tick. Never edit `bot/` while an eval runs (workers re-read the code per batch).
