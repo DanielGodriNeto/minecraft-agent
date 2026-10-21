@@ -17,3 +17,10 @@ recovery, veinScan (check outliers first), SPAREPICK (read `sparepick.md`), then
 - No push, no branches, no force; do not touch `.env*`, `.github/`, lockfiles. Scan the diff for secrets before each commit.
 - Memory: eval already uses up to 4 instances and its guard sacrifices one instance on a RAM spike; if RAM stays low, run later rounds with `FORCE_INSTANCES=1` until `free` > 11 GB.
 - A subagent (sonnet) may write code; a fresh reviewer is needed if the diff is over ~100 lines. Keep the main thread lean.
+
+## Performance track (user-approved 2026-10-21: try different methods to speed up servers and bots; commit everything, no push)
+Alternate with the bot-quality ideas above: when an eval is idle and no analysis is pending, a perf experiment is a valid next step. Goal: more servers/bots per GB of RAM and per CPU without changing what is measured.
+- Ideas, cheapest first: heap 2 GB per server (`MC_HEAP_GB=2`) and watch TPS plus any GC pressure; view-distance 4 (never below 3: findVisible needs 32 blocks, veinScan 48); Paper/spigot tuning that does not change gameplay (chunk loading rates, async chunk threads, `entity-activation-range` only if mob behaviour near the bot stays equal); Node worker `--max-old-space-size`; fewer bots per worker or fewer chunks cached per bot; world copy cost (symlink/hardlink the shared region files if the harness only reads them, check first).
+- Fidelity rule: do not change simulation-distance, spawn limits, difficulty or mob rules as a "speedup". Prove a speedup keeps the bot's results: run the control arm both ways on the same fresh slots and compare deposits, deaths and TPS before adopting.
+- Measure each experiment as: instances that fit, free RAM at steady state, TPS at start/mid/end, runs per hour. Record in `docs/overnight-log.md`.
+- Adopt a perf setting only if it holds across two runs with no drop in the control arm's results. Commit each experiment separately; adopted settings go behind env vars first (default unchanged) and the user flips defaults.
