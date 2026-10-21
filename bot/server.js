@@ -12,7 +12,7 @@ const START_MS = 150000 // a healthy start takes ~16 s; the 2026-10-11 hang at t
 const BASE_PORT = 25565
 const HEAP_GB = Number(process.env.MC_HEAP_GB) || 6 // per instance (MC_HEAP_GB overrides); start.sh is separate
 const TOTAL_HEAP_GB = 24 // all instances together, leaves the rest of the RAM to the OS and the bots
-const MAX_INSTANCES = 4
+const MAX_INSTANCES = Number(process.env.MAX_INSTANCES) || 4 // raise with MAX_INSTANCES=n once CPU and RAM allow (see docs/overnight-loop.md)
 const DISK_MARGIN = 10 * 2 ** 30
 // Aikar-style G1 flags; Xms=Xmx so the heap never resizes under load.
 const GC_FLAGS = ['-XX:+UnlockExperimentalVMOptions', '-XX:+UseG1GC', '-XX:+ParallelRefProcEnabled', '-XX:MaxGCPauseMillis=200', '-XX:+DisableExplicitGC',

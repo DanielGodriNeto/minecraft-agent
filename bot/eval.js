@@ -23,7 +23,7 @@ const { startServer, rssGb, snapshot, restore, checkDiskFor, instanceSpec, maxIn
 const SLOTS = JSON.parse(fs.readFileSync(path.join(__dirname, 'slots.json'), 'utf8'))
 const RESULTS = path.join(__dirname, '..', 'logs', 'eval.jsonl')
 const PROPS = path.join(__dirname, '..', 'server', 'diamonds.properties')
-const MAX_INSTANCES = 4
+const MAX_INSTANCES = Number(process.env.MAX_INSTANCES) || 4 // raise with MAX_INSTANCES=n once CPU and RAM allow (see docs/overnight-loop.md)
 const MAX_BOTS = 16 // Bot0..Bot15 are the whitelisted names
 const SPAWN_MS = 60000
 const SPAWN_REPLY = /Set spawn point|Unknown or incomplete|Incorrect argument|No player was found|No entity was found/
@@ -151,15 +151,15 @@ function parseInstances(arg, totalMemGb = os.totalmem() / 2 ** 30) {
   const n = Number(arg)
   if (!Number.isInteger(n) || n < 1) throw new Error(`instances must be a positive integer, got ${arg}`)
   const cap = maxInstances(totalMemGb)
-  if (n > cap) throw new Error(`at most ${cap} instances fit ${totalMemGb.toFixed(0)} GB RAM (max 4, 24 GB total heap)`)
+  if (n > cap) throw new Error(`at most ${cap} instances fit ${totalMemGb.toFixed(0)} GB RAM (max ${MAX_INSTANCES})`)
   return n
 }
 
-// Instances the free RAM allows (4 at >= 16 GB, 3 at >= 11, 2 at >= 7, else 1); a number is a cap, 'auto' or nothing is no cap.
+// Instances the free RAM allows (6 at >= 24 GB, 5 at >= 20, 4 at >= 16, 3 at >= 11, 2 at >= 7, else 1), capped by MAX_INSTANCES; a number is a cap, 'auto' or nothing is no cap.
 function pickInstances(freeGb, requested = 'auto') {
   const cap = requested === 'auto' ? MAX_INSTANCES : Number(requested)
   if (!Number.isInteger(cap) || cap < 1) throw new Error(`instances must be 'auto' or a positive integer, got ${requested}`)
-  const fit = freeGb >= 16 ? 4 : freeGb >= 11 ? 3 : freeGb >= 7 ? 2 : 1
+  const fit = freeGb >= 24 ? 6 : freeGb >= 20 ? 5 : freeGb >= 16 ? 4 : freeGb >= 11 ? 3 : freeGb >= 7 ? 2 : 1
   return Math.min(fit, cap, MAX_INSTANCES)
 }
 
