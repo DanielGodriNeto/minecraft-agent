@@ -270,3 +270,28 @@ deaths: control mean 0.35
   gift=s4,recovery=true: 48 pairs, diff 0.04 [-0.17, 0.25] holm p=1.000
 
 **Verdict s4-switches: DISCARD all four.** localSurface, stationAbove, recovery, earlyBank: no CI clears 0 on bankSec/banked/deaths (stationAbove banked -0.13 [-0.25,-0.02], Holm p=0.23: if anything worse). Control banks 58% of the s4 trips, 35% deaths. recovery lost 12 runs to memory_guard (48 pairs).
+
+## s2-switches (2026-10-22 08:00) arms: gift=s2;gift=s2,shaft=true;gift=s2,spawnEscape=true;gift=s2,spawnWalk=true;gift=s2,nightDeep=true
+control gift=s2: n=60, scenarios s2
+firstSec: control mean 328.92
+  gift=s2,shaft=true: 60 pairs, diff -11.81 [-40.75, 15.94] holm p=1.000
+  gift=s2,spawnEscape=true: 60 pairs, diff -0.91 [-22.38, 20.85] holm p=1.000
+  gift=s2,nightDeep=true: 49 pairs, diff -16.70 [-44.19, 8.14] holm p=1.000
+  gift=s2,spawnWalk=true: 60 pairs, diff -2.54 [-24.58, 18.55] holm p=0.208
+bankSec: control mean 343.71
+  gift=s2,shaft=true: 60 pairs, diff -6.31 [-24.80, 11.10] holm p=1.000
+  gift=s2,spawnEscape=true: 60 pairs, diff 0.18 [-13.76, 12.50] holm p=1.000
+  gift=s2,nightDeep=true: 49 pairs, diff -7.61 [-27.91, 10.09] holm p=1.000
+  gift=s2,spawnWalk=true: 60 pairs, diff 0.23 [-13.36, 13.20] holm p=0.208
+banked: control mean 0.15
+  gift=s2,shaft=true: 60 pairs, diff 0.02 [-0.10, 0.13] holm p=1.000
+  gift=s2,spawnEscape=true: 60 pairs, diff 0.03 [-0.07, 0.13] holm p=1.000
+  gift=s2,nightDeep=true: 49 pairs, diff 0.06 [-0.04, 0.18] holm p=1.000
+  gift=s2,spawnWalk=true: 60 pairs, diff 0.02 [-0.08, 0.12] holm p=1.000
+deaths: control mean 0.17
+  gift=s2,shaft=true: 60 pairs, diff 0.07 [-0.05, 0.20] holm p=1.000
+  gift=s2,spawnEscape=true: 60 pairs, diff 0.03 [-0.07, 0.13] holm p=1.000
+  gift=s2,nightDeep=true: 49 pairs, diff 0.02 [-0.08, 0.12] holm p=1.000
+  gift=s2,spawnWalk=true: 60 pairs, diff -0.07 [-0.17, 0.02] holm p=1.000
+
+**Verdict s2-switches: DISCARD all four.** shaft, spawnEscape, spawnWalk, nightDeep on the descent scenario: no CI clears 0 on firstSec/bankSec/banked/deaths (best: nightDeep firstSec -17 s [-44,8], banked +0.06 [-0.04,0.18]). The queue is empty; no new hypothesis queued after the morning report, the user is back and decides what is next.
