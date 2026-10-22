@@ -67,3 +67,24 @@ deaths: control mean 0.13
 
 ## s1-spacing verdict (control spacing=3 vs 2 / 4 / 6)
 60 pairs (53 for 6). No arm moves mined/100 s, bank rate or time-to-first (all CIs span 0, Holm p>=0.28). spacing=4 has more deaths (+0.18 [0.03, 0.35], Holm p=0.147, not significant). The offline simulator predicted spacing 6 finds far less ore; the live 6 min box cannot show it. Verdict: spacing does not matter at this scale, keep 3.
+
+## s1-tunnel (2026-10-22 01:14) arms: gift=s1,tunnelLength=33;gift=s1,tunnelLength=12;gift=s1,tunnelLength=70
+control gift=s1,tunnelLength=33: n=60, scenarios s1
+minedPer100: control mean 0.65
+  gift=s1,tunnelLength=12: 60 pairs, diff -0.24 [-0.63, 0.09] holm p=0.884
+  gift=s1,tunnelLength=70: 60 pairs, diff -0.18 [-0.55, 0.13] holm p=0.884
+firstSec: control mean 252.61
+  gift=s1,tunnelLength=12: 60 pairs, diff -36.25 [-66.39, -5.42] holm p=0.055
+  gift=s1,tunnelLength=70: 60 pairs, diff -4.44 [-32.61, 23.12] holm p=0.897
+bankSec: control mean 330.01
+  gift=s1,tunnelLength=12: 60 pairs, diff -51.65 [-74.73, -29.64] holm p=0.012
+  gift=s1,tunnelLength=70: 60 pairs, diff -0.76 [-12.05, 12.99] holm p=0.366
+banked: control mean 0.17
+  gift=s1,tunnelLength=12: 60 pairs, diff -0.03 [-0.13, 0.07] holm p=1.000
+  gift=s1,tunnelLength=70: 60 pairs, diff 0.00 [-0.08, 0.08] holm p=1.000
+deaths: control mean 0.17
+  gift=s1,tunnelLength=12: 60 pairs, diff 0.02 [-0.12, 0.15] holm p=1.000
+  gift=s1,tunnelLength=70: 60 pairs, diff -0.02 [-0.13, 0.10] holm p=1.000
+
+## s1-tunnel verdict (control tunnelLength=33 vs 12 / 70)
+60 pairs. tunnelLength=12: time to first diamond -36 s [-66, -5] (Holm p=0.055), bankSec -52 s [-75, -30] (Holm p=0.012), but mined/100 s is lower (-0.24, ns) and bank rate not higher (-0.03). bankSec is censored at the 360 s run length (control mean 330 with only 17% banking), so a faster mean mostly reflects a few early banks. tunnelLength=70: no effect. Verdict: no yield gain; short tunnels reach the first diamond sooner but mine no more. Discarded; s1-extreme (spacing=1/8, branchY=-45) is the amplified follow-up.
