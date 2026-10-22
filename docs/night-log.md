@@ -175,3 +175,23 @@ deaths: control mean 0.42
 
 ## s4-flee verdict (control vs fleeHealth=4 / 20 / hazardGrace+drownCap)
 48 pairs. Nothing moves bank rate (-0.04 / -0.15 / +0.04, Holm p>=0.28) or deaths (Holm p>=0.43). fleeHealth=20 is nominally worse (banked -0.15 [-0.29, 0.00], bankSec +30 s). Discarded; the flee threshold and the hazard guards are not the lever for banking.
+
+## s3-picks (2026-10-22 04:03) arms: gift=s1;gift=s3;gift=s3x
+control gift=s1: n=48, scenarios s1
+minedPer100: control mean 0.51
+  gift=s3: 48 pairs, diff 0.32 [-0.08, 0.69] holm p=0.005
+  gift=s3x: 48 pairs, diff -0.05 [-0.40, 0.20] holm p=0.180
+firstSec: control mean 269.13
+  gift=s3: 48 pairs, diff -9.13 [-28.16, 6.92] holm p=0.387
+  gift=s3x: 48 pairs, diff 4.94 [-14.57, 26.81] holm p=0.387
+bankSec: control mean 335.70
+  gift=s3: 48 pairs, diff 9.49 [-9.51, 25.21] holm p=0.029
+  gift=s3x: 48 pairs, diff 28.22 [11.15, 44.00] holm p=0.011
+banked: control mean 0.17
+  gift=s3: 48 pairs, diff -0.02 [-0.10, 0.04] holm p=1.000
+  gift=s3x: 48 pairs, diff -0.08 [-0.17, -0.02] holm p=0.250
+deaths: control mean 0.23
+  gift=s3: 48 pairs, diff -0.06 [-0.19, 0.06] holm p=1.000
+  gift=s3x: 48 pairs, diff -0.04 [-0.17, 0.06] holm p=1.000
+
+**Verdict s3-picks: DISCARD H-picks.** 4 extra iron picks (s3) leave firstSec/banked/deaths unchanged (CIs span 0; the minedPer100 Holm p=0.005 has a CI that includes 0, so not trusted). 10 extra picks (s3x) is worse on bankSec (+28 s, CI [11,44]) and banked (-0.08). Pick supply is not the limit; the 6-min s1 window is spent on hazard detours and walking, not on pick wear. 12 control runs lost to memory_guard (slots 112-123), not re-run.

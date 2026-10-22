@@ -620,6 +620,8 @@ function stairRefusal(bot, p, dir) {
 }
 
 const tunnelCells = (p, [dx, dz]) => [p.offset(dx, 1, dz), p.offset(dx, 0, dz)]
+// params.hazardSidestep: a hazard dead ahead turns the tunnel one block sideways instead of failing the leg; null when both sides are unsafe too.
+const sidestepDir = (bot, p, dir) => [(dir + 1) % 4, (dir + 3) % 4].find(d => tunnelSafe(bot, tunnelCells(p, DIRS[d]))) ?? null
 const tunnelSafe = (bot, cells) => !cells.some(c => isHome(bot, c) || nearLava(bot, c) || nearWater(bot, c)) && !fallHazard(bot, cells)
 
 // A missing floor under the landing cell is bridged with a carried block; false when that is not possible.
@@ -852,9 +854,13 @@ async function explore(bot, { target, mode = 'branch', dir = 0, maxBlocks = 64, 
       continue
     }
     const ore = veinTarget(bot, target)
-    const cells = tunnelCells(p, DIRS[ore ? veinDir(p, ore) : dir])
+    let cells = tunnelCells(p, DIRS[ore ? veinDir(p, ore) : dir])
     try {
-      if (!tunnelSafe(bot, cells)) throw new Fail('hazard')
+      if (!tunnelSafe(bot, cells)) {
+        const side = bot.objectiveRun?.params?.hazardSidestep ? sidestepDir(bot, p, dir) : null
+        if (side === null) throw new Fail('hazard')
+        cells = tunnelCells(p, DIRS[side])
+      }
       if (!await floored(bot, cells[1])) throw new Fail('no_floor')
       await tunnelStep(bot, cells, cells[1])
     } catch (e) {
@@ -1742,4 +1748,4 @@ async function runSkill(bot, name, ...args) {
   return result
 }
 
-module.exports = { run, isDrowning, ownOxygen, skillCapMs, pickupStalled, Fail, checkCancelled, clearUnreachable, FIGHT_MIN_HEALTH, runSkill, SKILLS, findVisible, trackRecipeBook, stopPathing, cheapestPickaxe, stairRefusal, tunnelSafe, arrived, dropLoops, resetTrail, placeSpot, placeFace, pickupGoalY, onCanopy, mostCommon, resetStaleTrail, facing, damageCause, patchFaces, ledgeFloor, skillMovements, scaffoldMovements, pickUpDrop, retrieveStation, floored, placeableCount, safeToLeave, unsafeCell, rangedInSight, sealed, isNight, SHELTER_WAITS, SHELTER_MIN, FIGHT_RANGE, nearestHostile, bestWeapon, attackTicks, fightFields, nearestAnimal, breakBlock, MAX_TUNNEL_OUTS, skillCapFor, goto, stalled, watchdogWindow, veinDir, veinTarget, surfaceClass, shoreHop }
+module.exports = { run, isDrowning, ownOxygen, skillCapMs, pickupStalled, Fail, checkCancelled, clearUnreachable, FIGHT_MIN_HEALTH, runSkill, SKILLS, findVisible, trackRecipeBook, stopPathing, cheapestPickaxe, stairRefusal, tunnelSafe, sidestepDir, arrived, dropLoops, resetTrail, placeSpot, placeFace, pickupGoalY, onCanopy, mostCommon, resetStaleTrail, facing, damageCause, patchFaces, ledgeFloor, skillMovements, scaffoldMovements, pickUpDrop, retrieveStation, floored, placeableCount, safeToLeave, unsafeCell, rangedInSight, sealed, isNight, SHELTER_WAITS, SHELTER_MIN, FIGHT_RANGE, nearestHostile, bestWeapon, attackTicks, fightFields, nearestAnimal, breakBlock, MAX_TUNNEL_OUTS, skillCapFor, goto, stalled, watchdogWindow, veinDir, veinTarget, surfaceClass, shoreHop }

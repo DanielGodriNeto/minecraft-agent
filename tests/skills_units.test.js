@@ -2,7 +2,7 @@ const { test } = require('node:test')
 const assert = require('node:assert')
 const { Vec3 } = require('../bot/node_modules/vec3')
 const { EventEmitter } = require('node:events')
-const { run, isDrowning, ownOxygen, skillCapMs, pickupStalled, Fail, checkCancelled, cheapestPickaxe, stairRefusal, tunnelSafe, arrived, dropLoops, resetTrail, placeSpot, placeFace, pickupGoalY, onCanopy, mostCommon, resetStaleTrail, facing, damageCause, patchFaces, ledgeFloor, skillMovements, scaffoldMovements, pickUpDrop, retrieveStation, floored, placeableCount, safeToLeave, runSkill, SKILLS, bestWeapon, nearestAnimal, SHELTER_WAITS, clearUnreachable, FIGHT_MIN_HEALTH, breakBlock, MAX_TUNNEL_OUTS, skillCapFor, goto, stalled, watchdogWindow, veinDir, veinTarget, surfaceClass, shoreHop } = require('../bot/skills.js')
+const { run, isDrowning, ownOxygen, skillCapMs, pickupStalled, Fail, checkCancelled, cheapestPickaxe, stairRefusal, tunnelSafe, sidestepDir, arrived, dropLoops, resetTrail, placeSpot, placeFace, pickupGoalY, onCanopy, mostCommon, resetStaleTrail, facing, damageCause, patchFaces, ledgeFloor, skillMovements, scaffoldMovements, pickUpDrop, retrieveStation, floored, placeableCount, safeToLeave, runSkill, SKILLS, bestWeapon, nearestAnimal, SHELTER_WAITS, clearUnreachable, FIGHT_MIN_HEALTH, breakBlock, MAX_TUNNEL_OUTS, skillCapFor, goto, stalled, watchdogWindow, veinDir, veinTarget, surfaceClass, shoreHop } = require('../bot/skills.js')
 
 const item = (name) => ({ name, type: name.length })
 const canHarvestWith = (...names) => ({ canHarvest: (type) => names.some(n => n.length === type) })
@@ -648,6 +648,13 @@ test('dig_down: a tunnel-out that cannot move reports the real refusal, not tunn
   const result = await run(bot, () => SKILLS.dig_down(bot, 0), false)
   assert.strictEqual(result.reason, 'blocked', result.detail)
   assert.strictEqual(result.detail, 'no_floor')
+})
+
+test('sidestepDir: turns to the first side whose tunnel cells are safe, null when both are hazards', () => {
+  const p = new Vec3(0, 10, 0)
+  assert.strictEqual(sidestepDir(world(), p, 0), 1)
+  assert.strictEqual(sidestepDir(world({ '1,10,1': 'lava' }), p, 0), 3)
+  assert.strictEqual(sidestepDir(world({ '0,10,1': 'lava', '0,10,-1': 'water' }), p, 0), null)
 })
 
 test('tunnelSafe: refuses only cells in or next to water or lava, a missing floor is bridged instead', () => {
