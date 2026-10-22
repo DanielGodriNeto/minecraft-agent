@@ -41,3 +41,29 @@ deaths: control mean 0.15
 
 ## s1-y verdict (branchY -54 control vs -58 / -59)
 48 pairs. Mined per 100 s: -58 diff -0.24 [-0.68, 0.11], -59 diff +0.15 [-0.33, 0.61] (no effect). Time to first diamond: -59 is 20 s faster (CI [-42, 1], sign-test p small but the bootstrap CI touches 0), -58 13 s faster (not significant). Bank rate and deaths unchanged. Verdict: Y level does not move yield in a 6 min box; -59 is a weak hint on time-to-first, worth one confirmation on slots 200+ only if s1-extreme shows depth matters (branchY=-45 arm). Not adopted.
+
+## s1-spacing (2026-10-22 00:47) arms: gift=s1,spacing=3;gift=s1,spacing=2;gift=s1,spacing=4;gift=s1,spacing=6
+control gift=s1,spacing=3: n=60, scenarios s1
+minedPer100: control mean 0.51
+  gift=s1,spacing=6: 53 pairs, diff -0.06 [-0.33, 0.22] holm p=1.000
+  gift=s1,spacing=2: 60 pairs, diff 0.15 [-0.03, 0.35] holm p=1.000
+  gift=s1,spacing=4: 60 pairs, diff 0.06 [-0.32, 0.48] holm p=1.000
+firstSec: control mean 251.53
+  gift=s1,spacing=6: 53 pairs, diff 12.91 [-15.43, 43.75] holm p=0.820
+  gift=s1,spacing=2: 60 pairs, diff 12.63 [-11.02, 38.73] holm p=0.277
+  gift=s1,spacing=4: 60 pairs, diff 8.56 [-20.50, 37.67] holm p=1.000
+bankSec: control mean 323.07
+  gift=s1,spacing=6: 53 pairs, diff -3.83 [-24.61, 19.06] holm p=0.507
+  gift=s1,spacing=2: 60 pairs, diff 8.79 [-4.00, 24.73] holm p=1.000
+  gift=s1,spacing=4: 60 pairs, diff 5.52 [-10.52, 22.84] holm p=1.000
+banked: control mean 0.17
+  gift=s1,spacing=6: 53 pairs, diff -0.04 [-0.13, 0.06] holm p=1.000
+  gift=s1,spacing=2: 60 pairs, diff 0.02 [-0.07, 0.10] holm p=1.000
+  gift=s1,spacing=4: 60 pairs, diff -0.05 [-0.15, 0.05] holm p=1.000
+deaths: control mean 0.13
+  gift=s1,spacing=6: 53 pairs, diff -0.02 [-0.11, 0.08] holm p=1.000
+  gift=s1,spacing=2: 60 pairs, diff 0.02 [-0.08, 0.13] holm p=1.000
+  gift=s1,spacing=4: 60 pairs, diff 0.18 [0.03, 0.35] holm p=0.147
+
+## s1-spacing verdict (control spacing=3 vs 2 / 4 / 6)
+60 pairs (53 for 6). No arm moves mined/100 s, bank rate or time-to-first (all CIs span 0, Holm p>=0.28). spacing=4 has more deaths (+0.18 [0.03, 0.35], Holm p=0.147, not significant). The offline simulator predicted spacing 6 finds far less ore; the live 6 min box cannot show it. Verdict: spacing does not matter at this scale, keep 3.
