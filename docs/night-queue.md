@@ -7,6 +7,6 @@ Marks: `[ ]` waiting, `[~]` running, `[x]` done (results in docs/night-log.md an
 - [x] s1-spacing | 100 159 12 6 5 | gift=s1,spacing=3;gift=s1,spacing=2;gift=s1,spacing=4;gift=s1,spacing=6
 - [x] s1-tunnel | 100 159 12 6 5 | gift=s1,tunnelLength=33;gift=s1,tunnelLength=12;gift=s1,tunnelLength=70
 - [x] s1-extreme | 100 159 12 6 5 | gift=s1;gift=s1,branchY=-45;gift=s1,spacing=1;gift=s1,spacing=8
-- [~] s1-picks | 100 159 12 6 5 | gift=s1;gift=s1,sparePick=true;gift=s1,noToolFix=true;gift=s1,sparePick=true,noToolFix=true
-- [ ] s1-trace | 100 105 6 5 1 | gift=s1,traceLog=true
-- [ ] s4-flee | 100 159 12 6 5 | gift=s4;gift=s4,fleeHealth=4;gift=s4,fleeHealth=20;gift=s4,hazardGrace=true,drownCap=true
+- [x] s1-picks | 100 159 12 6 5 | gift=s1;gift=s1,sparePick=true;gift=s1,noToolFix=true;gift=s1,sparePick=true,noToolFix=true
+- [x] s1-trace | 100 105 6 5 1 | gift=s1,traceLog=true
+- [~] s4-flee | 100 159 12 6 5 | gift=s4;gift=s4,fleeHealth=4;gift=s4,fleeHealth=20;gift=s4,hazardGrace=true,drownCap=true

@@ -114,3 +114,38 @@ deaths: control mean 0.27
 
 ## s1-extreme verdict (control vs branchY=-45 / spacing=1 / spacing=8)
 60 pairs (53 for spacing=8). Even extreme geometry changes nothing: mined/100 s diffs -0.16 / +0.06 / +0.07 (all CIs span 0), first diamond, bank rate and deaths ns (Holm p>=0.44). Combined with s1-y, s1-spacing and s1-tunnel (all null on 180+ pairs): the s1 scenario is insensitive to mining geometry. Diagnosis: 132 of 233 control-style runs end "stuck" (median 5.4 of 6 min), only 89 mined anything (mean 0.72 diamonds of ~127 available). The bot is not mining for most of the run, so geometry params cannot show. Next: s1-trace (traceLog, no behaviour change) to see what the planner does instead of mining.
+
+## s1-picks (2026-10-22 02:38) arms: gift=s1;gift=s1,sparePick=true;gift=s1,noToolFix=true;gift=s1,sparePick=true,noToolFix=true
+control gift=s1: n=52, scenarios s1
+minedPer100: control mean 0.85
+  gift=s1,sparePick=true: 52 pairs, diff -0.10 [-0.45, 0.20] holm p=1.000
+  gift=s1,noToolFix=true: 52 pairs, diff -0.00 [-0.31, 0.30] holm p=1.000
+  gift=s1,sparePick=true,noToolFix=true: 52 pairs, diff -0.14 [-0.47, 0.17] holm p=1.000
+firstSec: control mean 252.07
+  gift=s1,sparePick=true: 52 pairs, diff -4.60 [-21.60, 10.91] holm p=1.000
+  gift=s1,noToolFix=true: 52 pairs, diff 8.91 [-8.60, 28.92] holm p=0.995
+  gift=s1,sparePick=true,noToolFix=true: 52 pairs, diff 10.26 [-8.39, 30.52] holm p=1.000
+bankSec: control mean 314.45
+  gift=s1,sparePick=true: 52 pairs, diff 1.50 [-11.98, 15.04] holm p=0.635
+  gift=s1,noToolFix=true: 52 pairs, diff 8.51 [-7.10, 26.50] holm p=0.678
+  gift=s1,sparePick=true,noToolFix=true: 52 pairs, diff 3.45 [-10.29, 17.24] holm p=0.663
+banked: control mean 0.12
+  gift=s1,sparePick=true: 52 pairs, diff 0.06 [0.00, 0.13] holm p=0.750
+  gift=s1,noToolFix=true: 52 pairs, diff 0.06 [-0.02, 0.15] holm p=0.750
+  gift=s1,sparePick=true,noToolFix=true: 52 pairs, diff 0.04 [-0.04, 0.12] holm p=0.750
+deaths: control mean 0.15
+  gift=s1,sparePick=true: 52 pairs, diff 0.10 [-0.04, 0.23] holm p=1.000
+  gift=s1,noToolFix=true: 52 pairs, diff 0.00 [-0.10, 0.10] holm p=1.000
+  gift=s1,sparePick=true,noToolFix=true: 52 pairs, diff 0.02 [-0.06, 0.10] holm p=1.000
+
+## s1-trace (2026-10-22 02:44) arms: gift=s1,traceLog=true
+control gift=s1,traceLog=true: n=6, scenarios s1
+minedPer100: control mean 0.77
+firstSec: control mean 254.34
+bankSec: control mean 321.70
+banked: control mean 0.00
+deaths: control mean 0.17
+
+## s1-picks verdict + s1-trace diagnosis
+s1-picks (52 pairs): sparePick / noToolFix / both change nothing (mined diff -0.10 / 0.00 / -0.14, banked +0.04..+0.06 ns, Holm p>=0.66). Discarded.
+s1-trace (6 runs, traceLog): in every run the bot does explore(branch) at y -58, gets `explore:hazard` (lava/water next to the tunnel cell, or a fall) within 35-50 s, climbs to -54, digs back down to -59, explores, hazard again (up to 5 times). By ~250 s the only iron pickaxe is worn out (`explore:no_tool`), then go_up:70 fails with not_reached (or a surface trip with zombie attack/shelter). So the s1 budget is one pick (~250 blocks of durability) minus hazard detours; geometry params only redistribute the same budget. Hypothesis H-picks: yield scales with number of picks given. Test: scenario s3 (s1 + 4 iron picks) and s3x (10 picks) vs s1. If yield jumps, the bot's real limit is pick supply (spare picks / durability-aware digging); if not, the limit is hazard detours.
