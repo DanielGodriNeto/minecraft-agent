@@ -225,3 +225,18 @@ deaths: control mean 0.20
   gift=s1,hazardSidestep=true: 40 pairs, diff -0.13 [-0.25, 0.00] holm p=0.125
 
 **Verdict s1-sidestep-r: replication consistent in direction, still not significant.** firstSec -22 s [-56,8] (first set -13 s), mined +0.04, banked 0.00, deaths -0.13 [-0.25,0.00]. Pooled ~88 pairs: time-to-first-diamond about -17 s on a ~260 s base; no change in banked. Small but same sign twice, so one confirmation on fresh slots 200-271 (s1-sidestep-c). Whatever happens, banked is unchanged, so this is at best a minor speed gain; default not changed.
+
+## s1-sidestep-c (2026-10-22 05:34) arms: gift=s1;gift=s1,hazardSidestep=true
+control gift=s1: n=72, scenarios s1
+minedPer100: control mean 0.60
+  gift=s1,hazardSidestep=true: 60 pairs, diff 0.07 [-0.32, 0.45] holm p=1.000
+firstSec: control mean 220.93
+  gift=s1,hazardSidestep=true: 60 pairs, diff 3.70 [-21.02, 27.77] holm p=1.000
+bankSec: control mean 315.57
+  gift=s1,hazardSidestep=true: 60 pairs, diff -6.56 [-20.34, 6.54] holm p=0.155
+banked: control mean 0.25
+  gift=s1,hazardSidestep=true: 60 pairs, diff -0.02 [-0.13, 0.08] holm p=1.000
+deaths: control mean 0.18
+  gift=s1,hazardSidestep=true: 60 pairs, diff 0.02 [-0.10, 0.13] holm p=1.000
+
+**Verdict s1-sidestep-c: DISCARD hazardSidestep.** Fresh slots 200-271: firstSec +3.7 s [-21,28], mined +0.07, banked -0.02, deaths +0.02. The earlier -13/-22 s were noise. Switch stays in code, default off. Next: the biggest funnel leak is after mining, so screen existing default-off banking/surface switches on s4 (bank trip with 3 diamonds): localSurface, stationAbove, recovery, earlyBank (s4-switches).
