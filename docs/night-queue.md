@@ -2,8 +2,10 @@
 Format: `- [ ] name | firstSlot lastSlot botsPerServer minutes instances | ARMS (first arm is the control)`
 Marks: `[ ]` waiting, `[~]` running, `[x]` done (results in docs/night-log.md and logs/night/<name>.log). Slots 100-199 only.
 
-- [~] s4-base | 100 159 12 8 5 | gift=s4;gift=s4,returnAt=3
-- [ ] s1-y | 100 159 12 6 5 | gift=s1,branchY=-54;gift=s1,branchY=-58;gift=s1,branchY=-59
-- [ ] s1-spacing | 100 159 12 6 5 | gift=s1,spacing=3;gift=s1,spacing=2;gift=s1,spacing=4;gift=s1,spacing=6
-- [ ] s1-tunnel | 100 159 12 6 5 | gift=s1,tunnelLength=33;gift=s1,tunnelLength=12;gift=s1,tunnelLength=70
+- [x] s4-base | 100 159 12 8 5 | gift=s4;gift=s4,returnAt=3
+- [x] s1-y | 100 159 12 6 5 | gift=s1,branchY=-54;gift=s1,branchY=-58;gift=s1,branchY=-59
+- [x] s1-spacing | 100 159 12 6 5 | gift=s1,spacing=3;gift=s1,spacing=2;gift=s1,spacing=4;gift=s1,spacing=6
+- [~] s1-tunnel | 100 159 12 6 5 | gift=s1,tunnelLength=33;gift=s1,tunnelLength=12;gift=s1,tunnelLength=70
 - [ ] s1-extreme | 100 159 12 6 5 | gift=s1;gift=s1,branchY=-45;gift=s1,spacing=1;gift=s1,spacing=8
+- [ ] s1-picks | 100 159 12 6 5 | gift=s1;gift=s1,sparePick=true;gift=s1,noToolFix=true;gift=s1,sparePick=true,noToolFix=true
+- [ ] s4-flee | 100 159 12 6 5 | gift=s4;gift=s4,fleeHealth=4;gift=s4,fleeHealth=20;gift=s4,hazardGrace=true,drownCap=true
