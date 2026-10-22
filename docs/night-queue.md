@@ -11,4 +11,5 @@ Marks: `[ ]` waiting, `[~]` running, `[x]` done (results in docs/night-log.md an
 - [x] s1-trace | 100 105 6 5 1 | gift=s1,traceLog=true
 - [x] s4-flee | 100 159 12 6 5 | gift=s4;gift=s4,fleeHealth=4;gift=s4,fleeHealth=20;gift=s4,hazardGrace=true,drownCap=true
 - [x] s3-picks | 100 159 12 6 5 | gift=s1;gift=s3;gift=s3x
-- [ ] s1-sidestep | 100 159 12 6 5 | gift=s1;gift=s1,hazardSidestep=true
+- [x] s1-sidestep | 100 159 12 6 5 | gift=s1;gift=s1,hazardSidestep=true
+- [ ] s1-sidestep-r | 160 199 12 6 5 | gift=s1;gift=s1,hazardSidestep=true

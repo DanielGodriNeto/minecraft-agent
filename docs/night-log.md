@@ -195,3 +195,18 @@ deaths: control mean 0.23
   gift=s3x: 48 pairs, diff -0.04 [-0.17, 0.06] holm p=1.000
 
 **Verdict s3-picks: DISCARD H-picks.** 4 extra iron picks (s3) leave firstSec/banked/deaths unchanged (CIs span 0; the minedPer100 Holm p=0.005 has a CI that includes 0, so not trusted). 10 extra picks (s3x) is worse on bankSec (+28 s, CI [11,44]) and banked (-0.08). Pick supply is not the limit; the 6-min s1 window is spent on hazard detours and walking, not on pick wear. 12 control runs lost to memory_guard (slots 112-123), not re-run.
+
+## s1-sidestep (2026-10-22 04:35) arms: gift=s1;gift=s1,hazardSidestep=true
+control gift=s1: n=48, scenarios s1
+minedPer100: control mean 0.75
+  gift=s1,hazardSidestep=true: 48 pairs, diff 0.18 [-0.05, 0.46] holm p=0.549
+firstSec: control mean 247.83
+  gift=s1,hazardSidestep=true: 48 pairs, diff -12.96 [-34.93, 7.15] holm p=0.193
+bankSec: control mean 312.97
+  gift=s1,hazardSidestep=true: 48 pairs, diff -8.07 [-20.94, 3.02] holm p=0.471
+banked: control mean 0.19
+  gift=s1,hazardSidestep=true: 48 pairs, diff 0.00 [-0.06, 0.06] holm p=1.000
+deaths: control mean 0.13
+  gift=s1,hazardSidestep=true: 48 pairs, diff 0.08 [-0.02, 0.21] holm p=0.289
+
+**Verdict s1-sidestep: weak positive trend, not significant.** mined/100s +0.18 [-0.05,0.46], firstSec -13 s [-35,7], bankSec -8 s, banked 0.00, deaths +0.08 [-0.02,0.21]. Direction is right on time metrics but nothing clears 0 and deaths tick up. Replicating on fresh dev slots 160-199 (s1-sidestep-r) before deciding; if null again, discard.
