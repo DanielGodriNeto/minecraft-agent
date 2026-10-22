@@ -240,3 +240,33 @@ deaths: control mean 0.18
   gift=s1,hazardSidestep=true: 60 pairs, diff 0.02 [-0.10, 0.13] holm p=1.000
 
 **Verdict s1-sidestep-c: DISCARD hazardSidestep.** Fresh slots 200-271: firstSec +3.7 s [-21,28], mined +0.07, banked -0.02, deaths +0.02. The earlier -13/-22 s were noise. Switch stays in code, default off. Next: the biggest funnel leak is after mining, so screen existing default-off banking/surface switches on s4 (bank trip with 3 diamonds): localSurface, stationAbove, recovery, earlyBank (s4-switches).
+
+## s4-switches (2026-10-22 06:41) arms: gift=s4;gift=s4,localSurface=true;gift=s4,stationAbove=true;gift=s4,recovery=true;gift=s4,earlyBank=true
+control gift=s4: n=60, scenarios s4
+minedPer100: control mean 0.25
+  gift=s4,localSurface=true: 60 pairs, diff -0.23 [-0.72, 0.03] holm p=1.000
+  gift=s4,stationAbove=true: 60 pairs, diff -0.08 [-0.58, 0.36] holm p=1.000
+  gift=s4,earlyBank=true: 60 pairs, diff -0.18 [-0.67, 0.15] holm p=1.000
+  gift=s4,recovery=true: 48 pairs, diff -0.08 [-0.23, 0.00] holm p=1.000
+firstSec: control mean 350.60
+  gift=s4,localSurface=true: 60 pairs, diff -6.29 [-36.41, 23.37] holm p=1.000
+  gift=s4,stationAbove=true: 60 pairs, diff -14.77 [-40.94, 9.45] holm p=1.000
+  gift=s4,earlyBank=true: 60 pairs, diff 11.16 [-10.40, 34.32] holm p=1.000
+  gift=s4,recovery=true: 48 pairs, diff 7.08 [-22.94, 37.89] holm p=1.000
+bankSec: control mean 269.23
+  gift=s4,localSurface=true: 60 pairs, diff -8.66 [-36.22, 18.56] holm p=0.980
+  gift=s4,stationAbove=true: 60 pairs, diff -2.18 [-26.28, 22.59] holm p=0.980
+  gift=s4,earlyBank=true: 60 pairs, diff 9.92 [-16.13, 35.06] holm p=1.000
+  gift=s4,recovery=true: 48 pairs, diff -4.50 [-33.51, 26.35] holm p=1.000
+banked: control mean 0.58
+  gift=s4,localSurface=true: 60 pairs, diff -0.03 [-0.17, 0.10] holm p=1.000
+  gift=s4,stationAbove=true: 60 pairs, diff -0.13 [-0.25, -0.02] holm p=0.229
+  gift=s4,earlyBank=true: 60 pairs, diff -0.07 [-0.22, 0.08] holm p=1.000
+  gift=s4,recovery=true: 48 pairs, diff 0.04 [-0.10, 0.19] holm p=1.000
+deaths: control mean 0.35
+  gift=s4,localSurface=true: 60 pairs, diff 0.05 [-0.10, 0.20] holm p=0.961
+  gift=s4,stationAbove=true: 60 pairs, diff 0.08 [-0.03, 0.22] holm p=0.535
+  gift=s4,earlyBank=true: 60 pairs, diff 0.13 [-0.03, 0.30] holm p=0.535
+  gift=s4,recovery=true: 48 pairs, diff 0.04 [-0.17, 0.25] holm p=1.000
+
+**Verdict s4-switches: DISCARD all four.** localSurface, stationAbove, recovery, earlyBank: no CI clears 0 on bankSec/banked/deaths (stationAbove banked -0.13 [-0.25,-0.02], Holm p=0.23: if anything worse). Control banks 58% of the s4 trips, 35% deaths. recovery lost 12 runs to memory_guard (48 pairs).
