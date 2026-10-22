@@ -11,6 +11,8 @@ const SCENARIOS = {
   s1: { give: KIT, y: DEEP_Y },
   s2: { give: KIT },
   s4: { give: { ...KIT, diamond: 3 }, y: DEEP_Y },
+  s3: { give: { ...KIT, iron_pickaxe: 4 }, y: DEEP_Y }, // s1 with spare picks: does yield scale with pick supply?
+  s3x: { give: { ...KIT, iron_pickaxe: 10 }, y: DEEP_Y },
 }
 
 const isScenario = (name) => Object.hasOwn(SCENARIOS, name)

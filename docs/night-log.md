@@ -149,3 +149,29 @@ deaths: control mean 0.17
 ## s1-picks verdict + s1-trace diagnosis
 s1-picks (52 pairs): sparePick / noToolFix / both change nothing (mined diff -0.10 / 0.00 / -0.14, banked +0.04..+0.06 ns, Holm p>=0.66). Discarded.
 s1-trace (6 runs, traceLog): in every run the bot does explore(branch) at y -58, gets `explore:hazard` (lava/water next to the tunnel cell, or a fall) within 35-50 s, climbs to -54, digs back down to -59, explores, hazard again (up to 5 times). By ~250 s the only iron pickaxe is worn out (`explore:no_tool`), then go_up:70 fails with not_reached (or a surface trip with zombie attack/shelter). So the s1 budget is one pick (~250 blocks of durability) minus hazard detours; geometry params only redistribute the same budget. Hypothesis H-picks: yield scales with number of picks given. Test: scenario s3 (s1 + 4 iron picks) and s3x (10 picks) vs s1. If yield jumps, the bot's real limit is pick supply (spare picks / durability-aware digging); if not, the limit is hazard detours.
+
+## s4-flee (2026-10-22 03:26) arms: gift=s4;gift=s4,fleeHealth=4;gift=s4,fleeHealth=20;gift=s4,hazardGrace=true,drownCap=true
+control gift=s4: n=48, scenarios s4
+minedPer100: control mean 0.21
+  gift=s4,fleeHealth=4: 48 pairs, diff -0.07 [-0.46, 0.34] holm p=1.000
+  gift=s4,fleeHealth=20: 48 pairs, diff -0.21 [-0.54, 0.00] holm p=0.750
+  gift=s4,hazardGrace=true,drownCap=true: 48 pairs, diff 0.06 [-0.38, 0.58] holm p=1.000
+firstSec: control mean 342.36
+  gift=s4,fleeHealth=4: 48 pairs, diff -6.93 [-44.02, 29.28] holm p=1.000
+  gift=s4,fleeHealth=20: 48 pairs, diff 20.50 [-4.21, 47.22] holm p=0.334
+  gift=s4,hazardGrace=true,drownCap=true: 48 pairs, diff 9.07 [-16.88, 35.32] holm p=1.000
+bankSec: control mean 263.38
+  gift=s4,fleeHealth=4: 48 pairs, diff -7.70 [-42.47, 25.62] holm p=0.937
+  gift=s4,fleeHealth=20: 48 pairs, diff 29.68 [1.67, 60.15] holm p=0.942
+  gift=s4,hazardGrace=true,drownCap=true: 48 pairs, diff 1.04 [-28.95, 29.50] holm p=0.942
+banked: control mean 0.58
+  gift=s4,fleeHealth=4: 48 pairs, diff -0.04 [-0.21, 0.13] holm p=1.000
+  gift=s4,fleeHealth=20: 48 pairs, diff -0.15 [-0.29, 0.00] holm p=0.277
+  gift=s4,hazardGrace=true,drownCap=true: 48 pairs, diff 0.04 [-0.06, 0.15] holm p=1.000
+deaths: control mean 0.42
+  gift=s4,fleeHealth=4: 48 pairs, diff -0.02 [-0.19, 0.15] holm p=1.000
+  gift=s4,fleeHealth=20: 48 pairs, diff 0.15 [-0.04, 0.33] holm p=0.430
+  gift=s4,hazardGrace=true,drownCap=true: 48 pairs, diff -0.04 [-0.19, 0.10] holm p=1.000
+
+## s4-flee verdict (control vs fleeHealth=4 / 20 / hazardGrace+drownCap)
+48 pairs. Nothing moves bank rate (-0.04 / -0.15 / +0.04, Holm p>=0.28) or deaths (Holm p>=0.43). fleeHealth=20 is nominally worse (banked -0.15 [-0.29, 0.00], bankSec +30 s). Discarded; the flee threshold and the hazard guards are not the lever for banking.

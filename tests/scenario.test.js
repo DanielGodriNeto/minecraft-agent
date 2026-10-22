@@ -20,3 +20,8 @@ test('s4_carries_three_diamonds_and_s2_stays_on_the_surface', () => {
 test('oracle_counts_diamonds_around_slot_100', () => {
   assert.strictEqual(aroundSpot(6144, 7168).length, 131) // read from the pristine world's region files
 })
+
+test('s3_and_s3x_give_extra_iron_picks_at_depth', () => {
+  assert.ok(scenarioCommands('s3', 'Bot0', { x: 0, z: 0 }).includes('give Bot0 iron_pickaxe 4'))
+  assert.ok(scenarioCommands('s3x', 'Bot0', { x: 0, z: 0 }).includes('give Bot0 iron_pickaxe 10'))
+})
