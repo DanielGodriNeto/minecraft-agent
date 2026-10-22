@@ -1,0 +1,7 @@
+# Night queue (read by scripts/night.sh; one line per experiment, run top to bottom)
+Format: `- [ ] name | firstSlot lastSlot botsPerServer minutes instances | ARMS (first arm is the control)`
+Marks: `[ ]` waiting, `[~]` running, `[x]` done (results in docs/night-log.md and logs/night/<name>.log). Slots 100-199 only.
+
+- [ ] s4-base | 100 159 12 8 5 | gift=s4;gift=s4,returnAt=3
+- [ ] s1-y | 100 159 12 6 5 | gift=s1,branchY=-54;gift=s1,branchY=-58;gift=s1,branchY=-59
+- [ ] s1-spacing | 100 159 12 6 5 | gift=s1,spacing=3;gift=s1,spacing=2;gift=s1,spacing=4;gift=s1,spacing=6
