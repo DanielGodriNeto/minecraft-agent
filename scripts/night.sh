@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.." || exit 1
 Q=docs/night-queue.md
 LOCK=logs/night/.lock
 mkdir -p logs/night
+while [ -e logs/night/PAUSE ]; do sleep 30; done
 [ -e "$LOCK" ] && tasklist 2>/dev/null | grep -qi java && { echo "busy"; exit 0; }
 rm -f "$LOCK"
 line=$(grep -m1 '^- \[ \]' "$Q") || { echo "queue empty"; exit 0; }
