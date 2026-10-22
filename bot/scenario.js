@@ -38,10 +38,11 @@ function trackScenario(bot, slot, name, aroundSpot) {
   const at = {}
   const stamp = (key) => { at[key] ??= Date.now() - t0 }
   const count = () => bot.inventory.count(bot.registry.itemsByName.diamond.id)
-  let last = count(), mined = 0
+  const gifted = SCENARIOS[name].give.diamond ?? 0 // arrives through the console after tracking starts: not mined
+  let last = count(), gained = 0
   const onSlot = () => {
     const now = count()
-    if (now > last) { mined += now - last; stamp('firstDiamondMs') }
+    if (now > last) { gained += now - last; if (gained > gifted) stamp('firstDiamondMs') }
     last = now
   }
   const timer = setInterval(() => {
@@ -52,7 +53,7 @@ function trackScenario(bot, slot, name, aroundSpot) {
   const oracle = SCENARIOS[name].y === undefined ? undefined : aroundSpot(slot.x, slot.z).length
   return {
     stop() { clearInterval(timer); bot.inventory.off('updateSlot', onSlot) },
-    fields: () => ({ scenario: name, ...(oracle !== undefined && { oracle }), mined, ...at }),
+    fields: () => ({ scenario: name, ...(oracle !== undefined && { oracle }), mined: Math.max(0, gained - gifted), ...at }),
   }
 }
 
