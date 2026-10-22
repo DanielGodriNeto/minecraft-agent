@@ -3,6 +3,12 @@
 ## Why change the method
 Whole-run A/B (30-60 min, 12 bots, 24-60 pairs) only sees effects above ~25 points, and every switch tried so far (NIGHTDEEP, NOTOOLFIX, FIGHTFIX, earlier SPAREPICK, VEINSCAN, SPAWNWALK, ...) came out "no effect". Two honest readings: the tweaks do nothing, or they touch a stage that is a small slice of a noisy run, so the test cannot see them. We cannot tell which, so stop judging a part with the whole run. Sources: `docs/research/fast_eval_methods.md`, `docs/research/mining_strategy_hypotheses.md`, `docs/research/funnel_analysis.md` (written by a funnel-analysis agent; it may be missing: rerun that analysis first if so).
 
+## Funnel result (arrived after the plan; `docs/research/funnel_analysis.md`, 3323 runs)
+- Funnel (easy 60-min cohort): wood 95%, stone 93%, iron 86%, deep 83%, saw diamond 75%, mined 76%, banked 65%. The biggest leak is AFTER mining: only 78% of mined diamonds get banked, 15% of runs that mined never bank (602 diamonds lost on death, 479 still carried at the end). Deaths are mostly zombies at the surface during flee/shelter; stuck is mostly `go_up:not_reached` and `craft:no_tool`.
+- Final deposits need ~2800-4000 runs/arm for +10% (700-1000 for +20%); time-to-first-bank needs 46-209/arm for +10%, time-to-mined ~200-410. Wood/stone/iron reach rates are 93-99% so useless as metrics. Later milestones correlate better with final deposits (mined time rho -0.35 old, -0.59 current).
+- Slot explains 13-19% of final-deposit variance but ~0 of time-to-milestone, so time metrics need no slot covariate.
+- Consequence: **build scenario S4 first** (state B: carrying 3 diamonds at depth, metric time-to-bank and bank rate), then S1. Put the banking/return logic and the surface zombie flee/shelter path ahead of mining-efficiency ideas. Report time metrics together with the reach rate.
+
 ## Core idea: test the stage, with ground truth
 Start the bot in the middle of the game (saved state), run 3-8 min, measure one sub-skill with a metric that has ground truth from the world files:
 - **S1 Depth mining (main):** `/tp` to Y -58 at a spot, `/give` iron pickaxe + food + torches. Before the run, count the diamonds reachable in a fixed box around the spot (scan the world with a server-side script; this is the oracle). Metric: diamonds mined / diamonds available, plus time to first diamond. Normalising by availability removes most slot-to-slot luck (this is the CUPED covariate).
@@ -33,7 +39,7 @@ Each scenario runs 12 bots x 5 servers = 60 runs per ~5 min, so a 4-arm comparis
 Switches already rejected are listed in `docs/BOT_BEHAVIOR.md`: do not rerun them in a new guise without a new reason.
 
 ## Build order
-1. (30 min) Funnel analysis if `funnel_analysis.md` is absent: which stage loses the most diamonds, which stage metrics give the best signal per run.
+1. Done: funnel analysis (see above). Start from state preset B (`give` + `tp`, carrying diamonds at depth) with time-to-bank.
 2. Oracle scan script: for a slot, list diamond positions near a `/tp` point (read chunk data from the world files, or `/execute if block` probes through the console). Test on 3 slots.
 3. `bot/scenario.js` (or an `eval.js` mode `SCENARIO=s1`): builds the saved state with `/tp /give /effect /setblock`, runs the existing planner for T minutes, writes one JSON row per run with the oracle fields. Unit test for the state builder; `npm test` stays green.
 4. `analysis/measure/scenario_arms.js`: paired comparison on the normalised metric, mSPRT, successive-halving report.

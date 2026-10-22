@@ -1,0 +1,597 @@
+# funnel stats. total runs 3323; cohorts: E60c: easy, 60-min, control/no-arm n=1186; E60: easy, 60-min, all arms n=2117; N30c: normal, 30-min, control arms (current A/B setup) n=60; N30: normal, 30-min, all arms n=239; L90: easy, 90-min gift ablation n=288
+
+## FUNNEL E60c: easy, 60-min, control/no-arm: n=1186
+| milestone | runs | % of spawned | % of previous | median min | IQR | SD min |
+|---|---|---|---|---|---|---|
+| wood | 1126 | 94.9% | 94.9% | 0.2 | 0.2-0.4 | 1.0 |
+| stone | 1105 | 93.2% | 98.1% | 2.0 | 1.7-2.5 | 1.4 |
+| iron | 1025 | 86.4% | 92.8% | 7.6 | 6.0-10.3 | 4.7 |
+| deep | 980 | 82.6% | 95.6% | 10.8 | 8.6-14.2 | 6.6 |
+| seen | 891 | 75.1% | 90.9% | 17.2 | 12.8-26.2 | 10.7 |
+| mined | 903 | 76.1% | 101.3% | 17.3 | 12.7-25.1 | 10.3 |
+| bank | 769 | 64.8% | 85.2% | 23.5 | 22.1-33.2 | 10.4 |
+eval deposited>=1: 769 (64.8%), mean dep 3.29, SD 4.40
+order violations: stone-without-wood: 0, iron-without-stone: 0, deep-without-iron: 0, seen-without-deep: 6, mined-without-seen: 30, bank-without-mined: 0
+
+## ENDINGS + highest milestone E60c: easy, 60-min, control/no-arm
+| highest milestone | n | deaths | stuck | timeout | lost | banked(eval) |
+|---|---|---|---|---|---|---|
+| none | 60 | 17 | 43 | 0 | 0 | 0 |
+| wood | 21 | 3 | 18 | 0 | 0 | 0 |
+| stone | 80 | 18 | 57 | 4 | 1 | 0 |
+| iron | 31 | 12 | 18 | 0 | 1 | 0 |
+| deep | 73 | 8 | 47 | 18 | 0 | 0 |
+| seen | 18 | 3 | 6 | 9 | 0 | 0 |
+| mined | 134 | 31 | 66 | 35 | 2 | 0 |
+| bank | 769 | 71 | 215 | 472 | 11 | 769 |
+end reasons: deaths 163 (13.7%), stuck 470 (39.6%), timeout 538 (45.4%), lost 15 (1.3%)
+
+## TIME PER PHASE (minutes, mean over runs that spent time in the phase) E60c: easy, 60-min, control/no-arm
+| phase | mean min/run (all runs) | runs entering | top skills (share of phase) |
+|---|---|---|---|
+| 0 spawn->wood | 1.0 | 1186 | explore 68%, mine 21%, go_up 6%, flee 3% |
+| 1 wood->stone pick | 1.8 | 1126 | mine 58%, craft 18%, dig_down 12%, hunt 7% |
+| 2 stone->iron pick | 6.6 | 1105 | dig_down 31%, explore 31%, smelt 9%, mine 9% |
+| 3 iron->y<=-50 | 3.0 | 1025 | dig_down 82%, shelter 6%, explore 3%, go_up 3% |
+| 4 deep, no diamond seen | 7.3 | 921 | explore 78%, go_up 6%, dig_down 6%, craft 4% |
+| 5 seen, none mined | 1.6 | 269 | explore 57%, go_up 12%, shelter 12%, dig_down 10% |
+| 6 mined, not yet banked | 7.7 | 881 | go_up 30%, shelter 26%, explore 24%, dig_down 9% |
+| 7 after first bank | 16.5 | 756 | explore 46%, dig_down 23%, go_up 12%, shelter 8% |
+whole-run skill shares: explore 41%, dig_down 21%, go_up 12%, shelter 10%, mine 7%, craft 4%, smelt 2%, return_home 1%
+
+## DIAMOND ACCOUNTING E60c: easy, 60-min, control/no-arm
+diamonds mined (inventory gains) 4994, banked (log) 3906, eval deposited 3906, lost on death (carried at death call start) 602, carried at run end 479
+runs that mined a diamond: 903; of those never banked: 134 (14.8%); end reasons of those: stuck 66, deaths 31, timeout 35, lost 2
+mine[diamond_ore] calls (= diamond seen proxy): 5368, gained >=1: 4219 (78.6%); failures by reason: reach_failed 848, ok_nogain 195, pickup_failed 66, attacked 26, dig_timeout 9, burning 5
+runs that saw a diamond but never mined one: 18 of 891 (2.0%); their ends: stuck 6, deaths 3, timeout 9, lost 0
+among seen+mined runs: diamond-mine calls per run median 5, failed calls per run mean 1.28
+
+## DEATH + STUCK CAUSES E60c: easy, 60-min, control/no-arm
+deaths (hp<=0 in skill logs) n=1055 in 1186 runs (0.89/run). cause: zombie 482 (45.7%), unknown 169 (16.0%), skeleton 164 (15.5%), spider 74 (7.0%), drowning 57 (5.4%), drowned 23 (2.2%), lava 18 (1.7%), creeper 10 (0.9%), suffocation 9 (0.9%)
+ depth band: surface>60 416 (39.4%), 0..60 339 (32.1%), deep<-40 163 (15.5%), -40..0 137 (13.0%)
+ skill at death: flee 379 (35.9%), shelter 352 (33.4%), go_up 154 (14.6%), dig_down 72 (6.8%), fight 37 (3.5%), explore 27 (2.6%), mine 26 (2.5%), craft 3 (0.3%), return_home 3 (0.3%)
+runs with >=1 death 51.8%; first death minute median 23.2, IQR 9.3-43.2; first death after iron pick: 71.7%
+stuck runs 470 (39.6%). Last failed call in final 8: go_up:not_reached 142, craft:no_tool 80, explore:hazard 63, explore:not_found 38, none 20, dig_down:blocked 18, explore:timeout 18, deposit:no_chest 11, return_home:no_path 8, mine:reach_failed 8
+ highest milestone of stuck runs: bank 215, stone 57, deep 47, wood 18, mined 66, none 43, iron 18, seen 6; median end minute 33.0; ended at y>0: 64.0%
+ stuck with a no_tool failure in the last 8 calls: 131 (27.9%)
+
+## SENSITIVITY E60c: easy, 60-min, control/no-arm (n=1186); per-arm runs for two-sided alpha .05, power .8, unpaired
+| metric | type | mean/p | SD | CV | n/arm for 10% | n/arm for 20% | note |
+|---|---|---|---|---|---|---|---|
+| deposited count | count | 3.29 | 4.40 | 1.34 | 2808 | 702 | final metric |
+| any deposit | binary | 0.648 | 0.477 | - | 811 | 190 | +10% rel |
+| reach wood | binary | 0.949 | 0.219 | - | 28061 | 6663 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach stone | binary | 0.932 | 0.252 | - | 20418 | 4853 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach iron | binary | 0.864 | 0.343 | - | 176 | 2283 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach deep | binary | 0.826 | 0.379 | - | 263 | 47 | 10%: +10% rel; 20%: +20% rel |
+| reach seen | binary | 0.751 | 0.432 | - | 463 | 99 | 10%: +10% rel; 20%: +20% rel |
+| reach mined | binary | 0.761 | 0.426 | - | 433 | 91 | 10%: +10% rel; 20%: +20% rel |
+| reach bank | binary | 0.648 | 0.477 | - | 811 | 190 | 10%: +10% rel; 20%: +20% rel |
+| minute of iron (reached only) | time | 9.0 min | 4.7 | 0.53 | 439 | 110 | 10%/20% faster; conditional on reaching, 1025 runs |
+| minute of deep (reached only) | time | 12.7 min | 6.6 | 0.52 | 423 | 106 | 10%/20% faster; conditional on reaching, 980 runs |
+| minute of seen (reached only) | time | 20.6 min | 10.7 | 0.52 | 423 | 106 | 10%/20% faster; conditional on reaching, 891 runs |
+| minute of mined (reached only) | time | 20.1 min | 10.3 | 0.51 | 408 | 102 | 10%/20% faster; conditional on reaching, 903 runs |
+| minute of bank (reached only) | time | 28.5 min | 10.4 | 0.36 | 209 | 53 | 10%/20% faster; conditional on reaching, 769 runs |
+| first bank by minute 30 | binary | 0.464 | 0.499 | - | 1823 | 455 | +10% rel |
+| mined a diamond by minute 20 | binary | 0.470 | 0.499 | - | 1772 | 442 | +10% rel |
+| mined a diamond by minute 30 | binary | 0.637 | 0.481 | - | 854 | 202 | +10% rel |
+
+## CORRELATION with final deposits E60c: easy, 60-min, control/no-arm (Spearman rho; reached-only unless stated)
+- minute of wood vs dep: rho=-0.19 (n=1126); reached(wood) vs dep over all runs: rho=0.27
+- minute of stone vs dep: rho=-0.15 (n=1105); reached(stone) vs dep over all runs: rho=0.31
+- minute of iron vs dep: rho=-0.26 (n=1025); reached(iron) vs dep over all runs: rho=0.46
+- minute of deep vs dep: rho=-0.29 (n=980); reached(deep) vs dep over all runs: rho=0.52
+- minute of seen vs dep: rho=-0.29 (n=891); reached(seen) vs dep over all runs: rho=0.63
+- minute of mined vs dep: rho=-0.35 (n=903); reached(mined) vs dep over all runs: rho=0.65
+- minute of first bank vs dep (banked runs): rho=-0.37 (n=769)
+- minute of first diamond vs dep (mined runs, 60-min cohort only meaningful): rho=-0.35
+- deaths (eval) vs dep: rho=-0.15; stuck vs dep: rho=-0.30
+- time-in-phase 'deep, no diamond seen' vs dep: rho=-0.27
+
+## SLOT ICC E60c: easy, 60-min, control/no-arm: n=1186 runs
+slots 583, slots with >=2 reps 364, reps/slot median 2 max 5
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.194 | 0.118 to 0.285 | 364 | 967 |
+| any deposit | 0.180 | 0.104 to 0.253 | 364 | 967 |
+| reach wood | 0.706 | 0.510 to 0.846 | 364 | 967 |
+| reach stone | 0.708 | 0.539 to 0.843 | 364 | 967 |
+| reach iron | 0.452 | 0.336 to 0.568 | 364 | 967 |
+| reach deep | 0.374 | 0.254 to 0.461 | 364 | 967 |
+| reach seen | 0.266 | 0.183 to 0.352 | 364 | 967 |
+| reach mined | 0.272 | 0.173 to 0.374 | 364 | 967 |
+| reach bank | 0.180 | 0.101 to 0.249 | 364 | 967 |
+| minutes of iron (reached) | 0.110 | 0.046 to 0.190 | 306 | 796 |
+| minutes of mined (reached) | 0.002 | -0.083 to 0.095 | 259 | 655 |
+
+## SLOT+SAME-COMMIT ICC E60c: easy, 60-min, control/no-arm: n=1015 runs
+slots 1003, slots with >=2 reps 12, reps/slot median 1 max 2
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.670 | 0.139 to 0.806 | 12 | 24 |
+| any deposit | 0.283 | -0.222 to 0.766 | 12 | 24 |
+| reach wood | 1.000 | 1.000 to 1.000 | 12 | 24 |
+| reach stone | 1.000 | 1.000 to 1.000 | 12 | 24 |
+| reach iron | 0.645 | -0.048 to 1.000 | 12 | 24 |
+| reach deep | 0.645 | -0.100 to 1.000 | 12 | 24 |
+| reach seen | 0.436 | -0.158 to 1.000 | 12 | 24 |
+| reach mined | 0.436 | -0.222 to 1.000 | 12 | 24 |
+| reach bank | 0.283 | -0.294 to 1.000 | 12 | 24 |
+| minutes of iron (reached) | 0.722 | 0.005 to 0.857 | 10 | 20 |
+| minutes of mined (reached) | -0.501 | -0.851 to -0.039 | 9 | 18 |
+
+## FUNNEL E60: easy, 60-min, all arms: n=2117
+| milestone | runs | % of spawned | % of previous | median min | IQR | SD min |
+|---|---|---|---|---|---|---|
+| wood | 2007 | 94.8% | 94.8% | 0.2 | 0.2-0.4 | 1.1 |
+| stone | 1964 | 92.8% | 97.9% | 2.0 | 1.7-2.5 | 1.4 |
+| iron | 1825 | 86.2% | 92.9% | 7.6 | 5.9-10.2 | 5.1 |
+| deep | 1760 | 83.1% | 96.4% | 10.5 | 8.5-13.9 | 6.6 |
+| seen | 1620 | 76.5% | 92.0% | 16.7 | 12.3-25.0 | 10.3 |
+| mined | 1633 | 77.1% | 100.8% | 16.9 | 12.3-24.6 | 10.1 |
+| bank | 1383 | 65.3% | 84.7% | 23.3 | 22.1-31.4 | 10.2 |
+eval deposited>=1: 1383 (65.3%), mean dep 3.83, SD 5.46
+order violations: stone-without-wood: 0, iron-without-stone: 0, deep-without-iron: 0, seen-without-deep: 9, mined-without-seen: 45, bank-without-mined: 0
+
+## ENDINGS + highest milestone E60: easy, 60-min, all arms
+| highest milestone | n | deaths | stuck | timeout | lost | banked(eval) |
+|---|---|---|---|---|---|---|
+| none | 110 | 25 | 84 | 1 | 0 | 0 |
+| wood | 43 | 5 | 38 | 0 | 0 | 0 |
+| stone | 139 | 38 | 94 | 6 | 1 | 0 |
+| iron | 48 | 19 | 27 | 0 | 2 | 0 |
+| deep | 112 | 15 | 68 | 29 | 0 | 0 |
+| seen | 32 | 7 | 11 | 14 | 0 | 0 |
+| mined | 250 | 56 | 131 | 61 | 2 | 0 |
+| bank | 1383 | 131 | 381 | 857 | 14 | 1383 |
+end reasons: deaths 296 (14.0%), stuck 834 (39.4%), timeout 968 (45.7%), lost 19 (0.9%)
+
+## TIME PER PHASE (minutes, mean over runs that spent time in the phase) E60: easy, 60-min, all arms
+| phase | mean min/run (all runs) | runs entering | top skills (share of phase) |
+|---|---|---|---|
+| 0 spawn->wood | 1.0 | 2117 | explore 67%, mine 22%, go_up 7%, flee 3% |
+| 1 wood->stone pick | 1.8 | 2007 | mine 57%, craft 18%, dig_down 12%, hunt 7% |
+| 2 stone->iron pick | 6.7 | 1964 | explore 31%, dig_down 29%, mine 9%, smelt 9% |
+| 3 iron->y<=-50 | 2.9 | 1825 | dig_down 80%, shelter 7%, explore 3%, go_up 3% |
+| 4 deep, no diamond seen | 6.9 | 1658 | explore 79%, go_up 6%, dig_down 5%, craft 3% |
+| 5 seen, none mined | 1.4 | 457 | explore 58%, shelter 12%, go_up 12%, dig_down 8% |
+| 6 mined, not yet banked | 7.9 | 1602 | go_up 29%, shelter 27%, explore 24%, dig_down 8% |
+| 7 after first bank | 17.2 | 1363 | explore 45%, dig_down 23%, go_up 12%, shelter 9% |
+whole-run skill shares: explore 41%, dig_down 21%, go_up 12%, shelter 10%, mine 7%, craft 4%, smelt 2%, return_home 1%
+
+## DIAMOND ACCOUNTING E60: easy, 60-min, all arms
+diamonds mined (inventory gains) 10372, banked (log) 8100, eval deposited 8100, lost on death (carried at death call start) 1241, carried at run end 1011
+runs that mined a diamond: 1633; of those never banked: 250 (15.3%); end reasons of those: stuck 131, deaths 56, timeout 61, lost 2
+mine[diamond_ore] calls (= diamond seen proxy): 10986, gained >=1: 8785 (80.0%); failures by reason: reach_failed 1657, ok_nogain 331, pickup_failed 133, attacked 52, burning 16, dig_timeout 12
+runs that saw a diamond but never mined one: 32 of 1620 (2.0%); their ends: stuck 11, deaths 7, timeout 14, lost 0
+among seen+mined runs: diamond-mine calls per run median 6, failed calls per run mean 1.35
+
+## DEATH + STUCK CAUSES E60: easy, 60-min, all arms
+deaths (hp<=0 in skill logs) n=1900 in 2117 runs (0.90/run). cause: zombie 866 (45.6%), unknown 304 (16.0%), skeleton 278 (14.6%), spider 137 (7.2%), drowning 102 (5.4%), drowned 46 (2.4%), lava 42 (2.2%), suffocation 22 (1.2%), creeper 17 (0.9%)
+ depth band: surface>60 753 (39.6%), 0..60 597 (31.4%), deep<-40 300 (15.8%), -40..0 250 (13.2%)
+ skill at death: flee 687 (36.2%), shelter 634 (33.4%), go_up 297 (15.6%), dig_down 126 (6.6%), explore 49 (2.6%), fight 48 (2.5%), mine 38 (2.0%), craft 6 (0.3%), eat 6 (0.3%)
+runs with >=1 death 51.1%; first death minute median 23.3, IQR 9.1-43.4; first death after iron pick: 70.9%
+stuck runs 834 (39.4%). Last failed call in final 8: go_up:not_reached 218, craft:no_tool 155, explore:hazard 99, explore:not_found 66, none 46, explore:timeout 33, dig_down:blocked 25, go_up:no_progress 22, deposit:no_chest 18, mine:reach_failed 14
+ highest milestone of stuck runs: bank 381, stone 94, deep 68, wood 38, mined 131, none 84, iron 27, seen 11; median end minute 32.5; ended at y>0: 65.0%
+ stuck with a no_tool failure in the last 8 calls: 233 (27.9%)
+
+## SENSITIVITY E60: easy, 60-min, all arms (n=2117); per-arm runs for two-sided alpha .05, power .8, unpaired
+| metric | type | mean/p | SD | CV | n/arm for 10% | n/arm for 20% | note |
+|---|---|---|---|---|---|---|---|
+| deposited count | count | 3.83 | 5.46 | 1.43 | 3194 | 799 | final metric |
+| any deposit | binary | 0.653 | 0.476 | - | 792 | 185 | +10% rel |
+| reach wood | binary | 0.948 | 0.222 | - | 27283 | 6479 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach stone | binary | 0.928 | 0.259 | - | 19217 | 4569 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach iron | binary | 0.862 | 0.345 | - | 181 | 2242 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach deep | binary | 0.831 | 0.374 | - | 251 | 1776 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach seen | binary | 0.765 | 0.424 | - | 423 | 89 | 10%: +10% rel; 20%: +20% rel |
+| reach mined | binary | 0.771 | 0.420 | - | 405 | 84 | 10%: +10% rel; 20%: +20% rel |
+| reach bank | binary | 0.653 | 0.476 | - | 792 | 185 | 10%: +10% rel; 20%: +20% rel |
+| minute of iron (reached only) | time | 9.0 min | 5.1 | 0.57 | 503 | 126 | 10%/20% faster; conditional on reaching, 1825 runs |
+| minute of deep (reached only) | time | 12.5 min | 6.6 | 0.53 | 443 | 111 | 10%/20% faster; conditional on reaching, 1760 runs |
+| minute of seen (reached only) | time | 19.8 min | 10.3 | 0.52 | 428 | 107 | 10%/20% faster; conditional on reaching, 1620 runs |
+| minute of mined (reached only) | time | 19.6 min | 10.1 | 0.51 | 416 | 104 | 10%/20% faster; conditional on reaching, 1633 runs |
+| minute of bank (reached only) | time | 28.1 min | 10.2 | 0.36 | 207 | 52 | 10%/20% faster; conditional on reaching, 1383 runs |
+| first bank by minute 30 | binary | 0.478 | 0.499 | - | 1720 | 428 | +10% rel |
+| mined a diamond by minute 20 | binary | 0.487 | 0.500 | - | 1656 | 412 | +10% rel |
+| mined a diamond by minute 30 | binary | 0.654 | 0.476 | - | 788 | 184 | +10% rel |
+
+## CORRELATION with final deposits E60: easy, 60-min, all arms (Spearman rho; reached-only unless stated)
+- minute of wood vs dep: rho=-0.17 (n=2007); reached(wood) vs dep over all runs: rho=0.27
+- minute of stone vs dep: rho=-0.13 (n=1964); reached(stone) vs dep over all runs: rho=0.32
+- minute of iron vs dep: rho=-0.25 (n=1825); reached(iron) vs dep over all runs: rho=0.46
+- minute of deep vs dep: rho=-0.27 (n=1760); reached(deep) vs dep over all runs: rho=0.52
+- minute of seen vs dep: rho=-0.34 (n=1620); reached(seen) vs dep over all runs: rho=0.61
+- minute of mined vs dep: rho=-0.38 (n=1633); reached(mined) vs dep over all runs: rho=0.63
+- minute of first bank vs dep (banked runs): rho=-0.33 (n=1383)
+- minute of first diamond vs dep (mined runs, 60-min cohort only meaningful): rho=-0.38
+- deaths (eval) vs dep: rho=-0.13; stuck vs dep: rho=-0.31
+- time-in-phase 'deep, no diamond seen' vs dep: rho=-0.31
+
+## SLOT ICC E60: easy, 60-min, all arms: n=2117 runs
+slots 584, slots with >=2 reps 484, reps/slot median 3 max 7
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.131 | 0.085 to 0.170 | 484 | 2017 |
+| any deposit | 0.233 | 0.176 to 0.292 | 484 | 2017 |
+| reach wood | 0.651 | 0.509 to 0.762 | 484 | 2017 |
+| reach stone | 0.660 | 0.535 to 0.757 | 484 | 2017 |
+| reach iron | 0.453 | 0.362 to 0.536 | 484 | 2017 |
+| reach deep | 0.408 | 0.325 to 0.482 | 484 | 2017 |
+| reach seen | 0.288 | 0.213 to 0.353 | 484 | 2017 |
+| reach mined | 0.300 | 0.228 to 0.375 | 484 | 2017 |
+| reach bank | 0.233 | 0.177 to 0.287 | 484 | 2017 |
+| minutes of iron (reached) | 0.105 | 0.070 to 0.156 | 425 | 1701 |
+| minutes of mined (reached) | 0.094 | 0.033 to 0.157 | 399 | 1504 |
+
+## SLOT+SAME-COMMIT ICC E60: easy, 60-min, all arms: n=1946 runs
+slots 1147, slots with >=2 reps 775, reps/slot median 2 max 3
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.152 | 0.093 to 0.219 | 775 | 1574 |
+| any deposit | 0.309 | 0.238 to 0.380 | 775 | 1574 |
+| reach wood | 0.648 | 0.526 to 0.758 | 775 | 1574 |
+| reach stone | 0.685 | 0.577 to 0.775 | 775 | 1574 |
+| reach iron | 0.445 | 0.364 to 0.526 | 775 | 1574 |
+| reach deep | 0.417 | 0.320 to 0.496 | 775 | 1574 |
+| reach seen | 0.320 | 0.235 to 0.391 | 775 | 1574 |
+| reach mined | 0.368 | 0.284 to 0.447 | 775 | 1574 |
+| reach bank | 0.309 | 0.235 to 0.378 | 775 | 1574 |
+| minutes of iron (reached) | 0.219 | 0.128 to 0.330 | 611 | 1243 |
+| minutes of mined (reached) | 0.132 | 0.043 to 0.214 | 515 | 1049 |
+
+## FUNNEL N30c: normal, 30-min, control arms (current A/B setup): n=60
+| milestone | runs | % of spawned | % of previous | median min | IQR | SD min |
+|---|---|---|---|---|---|---|
+| wood | 60 | 100.0% | 100.0% | 0.2 | 0.2-0.4 | 1.8 |
+| stone | 59 | 98.3% | 98.3% | 2.2 | 2.0-2.6 | 3.4 |
+| iron | 59 | 98.3% | 100.0% | 8.0 | 6.2-11.0 | 5.5 |
+| deep | 53 | 88.3% | 89.8% | 10.6 | 8.8-13.8 | 5.2 |
+| seen | 46 | 76.7% | 86.8% | 14.9 | 11.9-20.2 | 6.4 |
+| mined | 49 | 81.7% | 106.5% | 14.9 | 11.9-19.4 | 6.3 |
+| bank | 38 | 63.3% | 77.6% | 19.2 | 18.3-21.5 | 3.5 |
+eval deposited>=1: 38 (63.3%), mean dep 1.75, SD 2.33
+order violations: stone-without-wood: 0, iron-without-stone: 0, deep-without-iron: 0, seen-without-deep: 2, mined-without-seen: 3, bank-without-mined: 0
+
+## ENDINGS + highest milestone N30c: normal, 30-min, control arms (current A/B setup)
+| highest milestone | n | timeout | deaths | banked(eval) |
+|---|---|---|---|---|
+| wood | 1 | 0 | 1 | 0 |
+| iron | 4 | 4 | 0 | 0 |
+| deep | 6 | 6 | 0 | 0 |
+| mined | 11 | 11 | 0 | 0 |
+| bank | 38 | 37 | 1 | 38 |
+end reasons: timeout 58 (96.7%), deaths 2 (3.3%)
+
+## TIME PER PHASE (minutes, mean over runs that spent time in the phase) N30c: normal, 30-min, control arms (current A/B setup)
+| phase | mean min/run (all runs) | runs entering | top skills (share of phase) |
+|---|---|---|---|
+| 0 spawn->wood | 0.8 | 60 | explore 70%, mine 25%, go_up 4%, flee 1% |
+| 1 wood->stone pick | 2.7 | 60 | mine 47%, craft 12%, explore 12%, shelter 9% |
+| 2 stone->iron pick | 6.5 | 59 | dig_down 31%, explore 30%, mine 11%, smelt 10% |
+| 3 iron->y<=-50 | 3.8 | 59 | dig_down 69%, shelter 13%, explore 6%, mine 4% |
+| 4 deep, no diamond seen | 4.8 | 47 | explore 83%, dig_down 4%, go_up 4%, craft 3% |
+| 5 seen, none mined | 0.8 | 13 | explore 29%, shelter 23%, go_up 20%, dig_down 10% |
+| 6 mined, not yet banked | 5.1 | 47 | go_up 35%, shelter 22%, explore 21%, dig_down 9% |
+| 7 after first bank | 5.5 | 35 | dig_down 44%, explore 32%, go_up 9%, craft 4% |
+whole-run skill shares: explore 33%, dig_down 27%, go_up 11%, mine 10%, shelter 9%, craft 5%, smelt 3%, hunt 1%
+
+## DIAMOND ACCOUNTING N30c: normal, 30-min, control arms (current A/B setup)
+diamonds mined (inventory gains) 124, banked (log) 105, eval deposited 105, lost on death (carried at death call start) 10, carried at run end 9
+runs that mined a diamond: 49; of those never banked: 11 (22.4%); end reasons of those: stuck 0, deaths 0, timeout 11, lost 0
+mine[diamond_ore] calls (= diamond seen proxy): 125, gained >=1: 111 (88.8%); failures by reason: reach_failed 11, pickup_failed 2, ok_nogain 1
+runs that saw a diamond but never mined one: 0 of 46 (0.0%); their ends: stuck 0, deaths 0, timeout 0, lost 0
+among seen+mined runs: diamond-mine calls per run median 1, failed calls per run mean 0.30
+
+## DEATH + STUCK CAUSES N30c: normal, 30-min, control arms (current A/B setup)
+deaths (hp<=0 in skill logs) n=52 in 60 runs (0.87/run). cause: zombie 26 (50.0%), unknown 10 (19.2%), skeleton 7 (13.5%), spider 4 (7.7%), drowned 2 (3.8%), drowning 2 (3.8%), enderman 1 (1.9%)
+ depth band: surface>60 32 (61.5%), 0..60 12 (23.1%), -40..0 6 (11.5%), deep<-40 2 (3.8%)
+ skill at death: flee 26 (50.0%), shelter 15 (28.8%), go_up 5 (9.6%), dig_down 5 (9.6%), fight 1 (1.9%)
+runs with >=1 death 46.7%; first death minute median 14.6, IQR 7.1-19.1; first death after iron pick: 64.3%
+stuck runs 0 (0.0%). Last failed call in final 8: 
+ highest milestone of stuck runs: ; median end minute n/a; ended at y>0: n/a
+ stuck with a no_tool failure in the last 8 calls: 0 (n/a)
+
+## SENSITIVITY N30c: normal, 30-min, control arms (current A/B setup) (n=60); per-arm runs for two-sided alpha .05, power .8, unpaired
+| metric | type | mean/p | SD | CV | n/arm for 10% | n/arm for 20% | note |
+|---|---|---|---|---|---|---|---|
+| deposited count | count | 1.75 | 2.33 | 1.33 | 2774 | 694 | final metric |
+| any deposit | binary | 0.633 | 0.482 | - | 871 | 206 | +10% rel |
+| reach wood | binary | 1.000 | 0.000 | - | NaN | NaN | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach stone | binary | 0.983 | 0.128 | - | 88061 | 20874 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach iron | binary | 0.983 | 0.128 | - | 88061 | 20874 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach deep | binary | 0.883 | 0.321 | - | 135 | 2709 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach seen | binary | 0.767 | 0.423 | - | 419 | 88 | 10%: +10% rel; 20%: +20% rel |
+| reach mined | binary | 0.817 | 0.387 | - | 287 | 53 | 10%: +10% rel; 20%: +20% rel |
+| reach bank | binary | 0.633 | 0.482 | - | 871 | 206 | 10%: +10% rel; 20%: +20% rel |
+| minute of iron (reached only) | time | 9.8 min | 5.5 | 0.56 | 490 | 123 | 10%/20% faster; conditional on reaching, 59 runs |
+| minute of deep (reached only) | time | 12.2 min | 5.2 | 0.43 | 286 | 72 | 10%/20% faster; conditional on reaching, 53 runs |
+| minute of seen (reached only) | time | 16.6 min | 6.4 | 0.38 | 233 | 59 | 10%/20% faster; conditional on reaching, 46 runs |
+| minute of mined (reached only) | time | 16.2 min | 6.3 | 0.39 | 236 | 59 | 10%/20% faster; conditional on reaching, 49 runs |
+| minute of bank (reached only) | time | 20.3 min | 3.5 | 0.17 | 48 | 12 | 10%/20% faster; conditional on reaching, 38 runs |
+| first bank by minute 30 | binary | 0.633 | 0.482 | - | 871 | 206 | +10% rel |
+| mined a diamond by minute 20 | binary | 0.617 | 0.486 | - | 942 | 224 | +10% rel |
+| mined a diamond by minute 30 | binary | 0.817 | 0.387 | - | 287 | 53 | +10% rel |
+
+## CORRELATION with final deposits N30c: normal, 30-min, control arms (current A/B setup) (Spearman rho; reached-only unless stated)
+- minute of wood vs dep: rho=-0.33 (n=60); reached(wood) vs dep over all runs: rho=n/a
+- minute of stone vs dep: rho=-0.45 (n=59); reached(stone) vs dep over all runs: rho=0.15
+- minute of iron vs dep: rho=-0.48 (n=59); reached(iron) vs dep over all runs: rho=0.15
+- minute of deep vs dep: rho=-0.53 (n=53); reached(deep) vs dep over all runs: rho=0.42
+- minute of seen vs dep: rho=-0.76 (n=46); reached(seen) vs dep over all runs: rho=0.46
+- minute of mined vs dep: rho=-0.79 (n=49); reached(mined) vs dep over all runs: rho=0.54
+- minute of first bank vs dep (banked runs): rho=-0.48 (n=38)
+- minute of first diamond vs dep (mined runs, 60-min cohort only meaningful): rho=-0.79
+- deaths (eval) vs dep: rho=-0.44; stuck vs dep: rho=n/a
+- time-in-phase 'deep, no diamond seen' vs dep: rho=-0.54
+
+## SLOT ICC N30c: normal, 30-min, control arms (current A/B setup): n=60 runs
+slots 60, slots with >=2 reps 0, reps/slot median 1 max 1
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | n/a | n/a to n/a | 0 |  |
+| any deposit | n/a | n/a to n/a | 0 |  |
+| reach wood | n/a | n/a to n/a | 0 |  |
+| reach stone | n/a | n/a to n/a | 0 |  |
+| reach iron | n/a | n/a to n/a | 0 |  |
+| reach deep | n/a | n/a to n/a | 0 |  |
+| reach seen | n/a | n/a to n/a | 0 |  |
+| reach mined | n/a | n/a to n/a | 0 |  |
+| reach bank | n/a | n/a to n/a | 0 |  |
+| minutes of iron (reached) | n/a | n/a to n/a | 0 |  |
+| minutes of mined (reached) | n/a | n/a to n/a | 0 |  |
+
+## SLOT+SAME-COMMIT ICC N30c: normal, 30-min, control arms (current A/B setup): n=60 runs
+slots 60, slots with >=2 reps 0, reps/slot median 1 max 1
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | n/a | n/a to n/a | 0 |  |
+| any deposit | n/a | n/a to n/a | 0 |  |
+| reach wood | n/a | n/a to n/a | 0 |  |
+| reach stone | n/a | n/a to n/a | 0 |  |
+| reach iron | n/a | n/a to n/a | 0 |  |
+| reach deep | n/a | n/a to n/a | 0 |  |
+| reach seen | n/a | n/a to n/a | 0 |  |
+| reach mined | n/a | n/a to n/a | 0 |  |
+| reach bank | n/a | n/a to n/a | 0 |  |
+| minutes of iron (reached) | n/a | n/a to n/a | 0 |  |
+| minutes of mined (reached) | n/a | n/a to n/a | 0 |  |
+
+## FUNNEL N30: normal, 30-min, all arms: n=239
+| milestone | runs | % of spawned | % of previous | median min | IQR | SD min |
+|---|---|---|---|---|---|---|
+| wood | 237 | 99.2% | 99.2% | 0.2 | 0.2-0.3 | 1.6 |
+| stone | 235 | 98.3% | 99.2% | 2.2 | 1.9-2.5 | 2.7 |
+| iron | 228 | 95.4% | 97.0% | 7.6 | 6.2-10.5 | 4.8 |
+| deep | 214 | 89.5% | 93.9% | 10.2 | 8.5-14.1 | 5.2 |
+| seen | 187 | 78.2% | 87.4% | 15.8 | 11.6-21.9 | 6.3 |
+| mined | 186 | 77.8% | 99.5% | 15.9 | 11.9-21.6 | 6.1 |
+| bank | 141 | 59.0% | 75.8% | 20.3 | 18.9-24.0 | 3.6 |
+eval deposited>=1: 141 (59.0%), mean dep 1.35, SD 2.16
+order violations: stone-without-wood: 0, iron-without-stone: 0, deep-without-iron: 0, seen-without-deep: 4, mined-without-seen: 7, bank-without-mined: 0
+
+## ENDINGS + highest milestone N30: normal, 30-min, all arms
+| highest milestone | n | timeout | stuck | deaths | lost | banked(eval) |
+|---|---|---|---|---|---|---|
+| none | 2 | 1 | 1 | 0 | 0 | 0 |
+| wood | 2 | 0 | 0 | 2 | 0 | 0 |
+| stone | 7 | 7 | 0 | 0 | 0 | 0 |
+| iron | 10 | 10 | 0 | 0 | 0 | 0 |
+| deep | 24 | 24 | 0 | 0 | 0 | 0 |
+| seen | 8 | 7 | 0 | 1 | 0 | 0 |
+| mined | 45 | 44 | 1 | 0 | 0 | 0 |
+| bank | 141 | 136 | 2 | 2 | 1 | 141 |
+end reasons: timeout 229 (95.8%), stuck 4 (1.7%), deaths 5 (2.1%), lost 1 (0.4%)
+
+## TIME PER PHASE (minutes, mean over runs that spent time in the phase) N30: normal, 30-min, all arms
+| phase | mean min/run (all runs) | runs entering | top skills (share of phase) |
+|---|---|---|---|
+| 0 spawn->wood | 0.9 | 239 | explore 75%, mine 21%, go_up 2%, flee 1% |
+| 1 wood->stone pick | 2.3 | 237 | mine 51%, craft 14%, dig_down 9%, explore 9% |
+| 2 stone->iron pick | 6.8 | 235 | explore 32%, dig_down 28%, mine 10%, smelt 9% |
+| 3 iron->y<=-50 | 3.4 | 228 | dig_down 74%, shelter 12%, go_up 4%, mine 3% |
+| 4 deep, no diamond seen | 5.8 | 201 | explore 85%, go_up 4%, craft 3%, dig_down 3% |
+| 5 seen, none mined | 1.2 | 52 | explore 59%, go_up 13%, shelter 11%, dig_down 5% |
+| 6 mined, not yet banked | 4.9 | 183 | go_up 37%, explore 19%, shelter 18%, dig_down 10% |
+| 7 after first bank | 4.7 | 135 | dig_down 44%, explore 30%, go_up 8%, mine 5% |
+whole-run skill shares: explore 37%, dig_down 25%, go_up 10%, mine 9%, shelter 7%, craft 5%, smelt 3%, hunt 1%
+
+## DIAMOND ACCOUNTING N30: normal, 30-min, all arms
+diamonds mined (inventory gains) 425, banked (log) 323, eval deposited 323, lost on death (carried at death call start) 46, carried at run end 56
+runs that mined a diamond: 186; of those never banked: 45 (24.2%); end reasons of those: stuck 1, deaths 0, timeout 44, lost 0
+mine[diamond_ore] calls (= diamond seen proxy): 459, gained >=1: 367 (80.0%); failures by reason: reach_failed 75, pickup_failed 10, ok_nogain 3, attacked 3, burning 1
+runs that saw a diamond but never mined one: 8 of 187 (4.3%); their ends: stuck 0, deaths 1, timeout 7, lost 0
+among seen+mined runs: diamond-mine calls per run median 1, failed calls per run mean 0.42
+
+## DEATH + STUCK CAUSES N30: normal, 30-min, all arms
+deaths (hp<=0 in skill logs) n=184 in 239 runs (0.77/run). cause: zombie 97 (52.7%), unknown 29 (15.8%), skeleton 29 (15.8%), spider 14 (7.6%), lava 5 (2.7%), drowning 4 (2.2%), drowned 2 (1.1%), creeper 2 (1.1%), enderman 2 (1.1%)
+ depth band: surface>60 103 (56.0%), 0..60 55 (29.9%), -40..0 19 (10.3%), deep<-40 7 (3.8%)
+ skill at death: flee 87 (47.3%), shelter 57 (31.0%), go_up 18 (9.8%), dig_down 17 (9.2%), fight 2 (1.1%), explore 2 (1.1%), mine 1 (0.5%)
+runs with >=1 death 42.7%; first death minute median 16.7, IQR 8.7-19.8; first death after iron pick: 66.7%
+stuck runs 4 (1.7%). Last failed call in final 8: deposit:no_chest 2, none 1, explore:no_path 1
+ highest milestone of stuck runs: mined 1, bank 2, none 1; median end minute 22.9; ended at y>0: 100.0%
+ stuck with a no_tool failure in the last 8 calls: 0 (0.0%)
+
+## SENSITIVITY N30: normal, 30-min, all arms (n=239); per-arm runs for two-sided alpha .05, power .8, unpaired
+| metric | type | mean/p | SD | CV | n/arm for 10% | n/arm for 20% | note |
+|---|---|---|---|---|---|---|---|
+| deposited count | count | 1.35 | 2.16 | 1.60 | 4003 | 1001 | final metric |
+| any deposit | binary | 0.590 | 0.492 | - | 1063 | 256 | +10% rel |
+| reach wood | binary | 0.992 | 0.091 | - | 176793 | 41889 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach stone | binary | 0.983 | 0.128 | - | 87688 | 20785 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach iron | binary | 0.954 | 0.210 | - | 30985 | 7356 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach deep | binary | 0.895 | 0.306 | - | 109 | 3058 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach seen | binary | 0.782 | 0.413 | - | 375 | 76 | 10%: +10% rel; 20%: +20% rel |
+| reach mined | binary | 0.778 | 0.415 | - | 387 | 79 | 10%: +10% rel; 20%: +20% rel |
+| reach bank | binary | 0.590 | 0.492 | - | 1063 | 256 | 10%: +10% rel; 20%: +20% rel |
+| minute of iron (reached only) | time | 9.1 min | 4.8 | 0.52 | 427 | 107 | 10%/20% faster; conditional on reaching, 228 runs |
+| minute of deep (reached only) | time | 12.0 min | 5.2 | 0.43 | 292 | 73 | 10%/20% faster; conditional on reaching, 214 runs |
+| minute of seen (reached only) | time | 17.1 min | 6.3 | 0.37 | 215 | 54 | 10%/20% faster; conditional on reaching, 187 runs |
+| minute of mined (reached only) | time | 17.0 min | 6.1 | 0.36 | 204 | 51 | 10%/20% faster; conditional on reaching, 186 runs |
+| minute of bank (reached only) | time | 21.4 min | 3.6 | 0.17 | 46 | 12 | 10%/20% faster; conditional on reaching, 141 runs |
+| first bank by minute 30 | binary | 0.590 | 0.492 | - | 1063 | 256 | +10% rel |
+| mined a diamond by minute 20 | binary | 0.540 | 0.498 | - | 1322 | 324 | +10% rel |
+| mined a diamond by minute 30 | binary | 0.778 | 0.415 | - | 387 | 79 | +10% rel |
+
+## CORRELATION with final deposits N30: normal, 30-min, all arms (Spearman rho; reached-only unless stated)
+- minute of wood vs dep: rho=-0.14 (n=237); reached(wood) vs dep over all runs: rho=0.10
+- minute of stone vs dep: rho=-0.10 (n=235); reached(stone) vs dep over all runs: rho=0.14
+- minute of iron vs dep: rho=-0.32 (n=228); reached(iron) vs dep over all runs: rho=0.24
+- minute of deep vs dep: rho=-0.26 (n=214); reached(deep) vs dep over all runs: rho=0.37
+- minute of seen vs dep: rho=-0.51 (n=187); reached(seen) vs dep over all runs: rho=0.47
+- minute of mined vs dep: rho=-0.59 (n=186); reached(mined) vs dep over all runs: rho=0.58
+- minute of first bank vs dep (banked runs): rho=-0.54 (n=141)
+- minute of first diamond vs dep (mined runs, 60-min cohort only meaningful): rho=-0.59
+- deaths (eval) vs dep: rho=-0.27; stuck vs dep: rho=-0.00
+- time-in-phase 'deep, no diamond seen' vs dep: rho=-0.46
+
+## SLOT ICC N30: normal, 30-min, all arms: n=239 runs
+slots 61, slots with >=2 reps 60, reps/slot median 4 max 4
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.140 | 0.025 to 0.255 | 60 | 238 |
+| any deposit | 0.074 | -0.052 to 0.194 | 60 | 238 |
+| reach wood | -0.003 | -0.014 to 0.000 | 60 | 238 |
+| reach stone | 0.216 | -0.012 to 0.332 | 60 | 238 |
+| reach iron | 0.238 | -0.028 to 0.497 | 60 | 238 |
+| reach deep | 0.075 | -0.057 to 0.212 | 60 | 238 |
+| reach seen | 0.132 | -0.023 to 0.293 | 60 | 238 |
+| reach mined | 0.103 | -0.062 to 0.286 | 60 | 238 |
+| reach bank | 0.074 | -0.046 to 0.210 | 60 | 238 |
+| minutes of iron (reached) | 0.267 | 0.143 to 0.394 | 59 | 227 |
+| minutes of mined (reached) | 0.131 | -0.045 to 0.273 | 58 | 186 |
+
+## SLOT+SAME-COMMIT ICC N30: normal, 30-min, all arms: n=239 runs
+slots 63, slots with >=2 reps 61, reps/slot median 4 max 4
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.138 | 0.034 to 0.237 | 61 | 237 |
+| any deposit | 0.079 | -0.038 to 0.214 | 61 | 237 |
+| reach wood | -0.010 | -0.026 to -0.004 | 61 | 237 |
+| reach stone | 0.663 | -0.016 to 1.000 | 61 | 237 |
+| reach iron | 0.267 | -0.023 to 0.581 | 61 | 237 |
+| reach deep | 0.097 | -0.042 to 0.266 | 61 | 237 |
+| reach seen | 0.125 | -0.006 to 0.262 | 61 | 237 |
+| reach mined | 0.108 | -0.040 to 0.279 | 61 | 237 |
+| reach bank | 0.079 | -0.039 to 0.213 | 61 | 237 |
+| minutes of iron (reached) | 0.266 | 0.134 to 0.409 | 59 | 226 |
+| minutes of mined (reached) | 0.131 | -0.047 to 0.307 | 58 | 186 |
+
+## FUNNEL L90: easy, 90-min gift ablation: n=288
+| milestone | runs | % of spawned | % of previous | median min | IQR | SD min |
+|---|---|---|---|---|---|---|
+| wood | 270 | 93.8% | 93.8% | 0.1 | 0.1-0.2 | 2.9 |
+| stone | 279 | 96.9% | 103.3% | 1.4 | 0.2-1.9 | 1.1 |
+| iron | 279 | 96.9% | 100.0% | 4.8 | 0.2-7.4 | 6.5 |
+| deep | 275 | 95.5% | 98.6% | 8.3 | 4.4-11.1 | 7.7 |
+| seen | 258 | 89.6% | 93.8% | 14.9 | 10.6-25.8 | 13.5 |
+| mined | 258 | 89.6% | 100.0% | 15.1 | 10.9-25.1 | 12.7 |
+| bank | 233 | 80.9% | 90.3% | 22.7 | 21.6-41.2 | 16.8 |
+eval deposited>=1: 233 (80.9%), mean dep 6.90, SD 6.57
+order violations: stone-without-wood: 10, iron-without-stone: 0, deep-without-iron: 0, seen-without-deep: 0, mined-without-seen: 2, bank-without-mined: 0
+
+## ENDINGS + highest milestone L90: easy, 90-min gift ablation
+| highest milestone | n | stuck | timeout | deaths | lost | banked(eval) |
+|---|---|---|---|---|---|---|
+| none | 8 | 1 | 2 | 5 | 0 | 0 |
+| wood | 1 | 1 | 0 | 0 | 0 | 0 |
+| iron | 4 | 1 | 0 | 2 | 1 | 0 |
+| deep | 15 | 7 | 6 | 1 | 1 | 0 |
+| seen | 2 | 0 | 2 | 0 | 0 | 0 |
+| mined | 25 | 16 | 8 | 1 | 0 | 0 |
+| bank | 233 | 40 | 184 | 4 | 5 | 233 |
+end reasons: stuck 66 (22.9%), timeout 202 (70.1%), deaths 13 (4.5%), lost 7 (2.4%)
+
+## TIME PER PHASE (minutes, mean over runs that spent time in the phase) L90: easy, 90-min gift ablation
+| phase | mean min/run (all runs) | runs entering | top skills (share of phase) |
+|---|---|---|---|
+| 0 spawn->wood | 1.5 | 288 | explore 70%, mine 9%, go_up 7%, dig_down 7% |
+| 1 wood->stone pick | 1.1 | 160 | mine 49%, craft 13%, explore 10%, hunt 9% |
+| 2 stone->iron pick | 4.6 | 186 | explore 32%, dig_down 26%, shelter 8%, smelt 8% |
+| 3 iron->y<=-50 | 4.7 | 276 | dig_down 55%, explore 15%, go_up 9%, mine 8% |
+| 4 deep, no diamond seen | 10.0 | 250 | explore 70%, go_up 8%, dig_down 6%, shelter 5% |
+| 5 seen, none mined | 1.9 | 59 | explore 49%, go_up 26%, shelter 10%, dig_down 6% |
+| 6 mined, not yet banked | 11.7 | 256 | go_up 28%, explore 27%, shelter 27%, dig_down 7% |
+| 7 after first bank | 43.2 | 231 | explore 45%, dig_down 18%, go_up 14%, shelter 11% |
+whole-run skill shares: explore 43%, dig_down 17%, go_up 15%, shelter 12%, mine 6%, craft 4%, smelt 2%, return_home 1%
+
+## DIAMOND ACCOUNTING L90: easy, 90-min gift ablation
+diamonds mined (inventory gains) 2588, banked (log) 1986, eval deposited 1986, lost on death (carried at death call start) 365, carried at run end 221
+runs that mined a diamond: 258; of those never banked: 25 (9.7%); end reasons of those: stuck 16, deaths 1, timeout 8, lost 0
+mine[diamond_ore] calls (= diamond seen proxy): 2762, gained >=1: 2191 (79.3%); failures by reason: reach_failed 436, ok_nogain 83, pickup_failed 38, attacked 7, dig_timeout 4, burning 3
+runs that saw a diamond but never mined one: 2 of 258 (0.8%); their ends: stuck 0, deaths 0, timeout 2, lost 0
+among seen+mined runs: diamond-mine calls per run median 10, failed calls per run mean 2.22
+
+## DEATH + STUCK CAUSES L90: easy, 90-min gift ablation
+deaths (hp<=0 in skill logs) n=476 in 288 runs (1.65/run). cause: zombie 209 (43.9%), unknown 88 (18.5%), skeleton 79 (16.6%), spider 32 (6.7%), drowning 23 (4.8%), drowned 9 (1.9%), burning 7 (1.5%), lava 5 (1.1%), silverfish 5 (1.1%)
+ depth band: surface>60 192 (40.3%), 0..60 156 (32.8%), deep<-40 78 (16.4%), -40..0 50 (10.5%)
+ skill at death: flee 189 (39.7%), shelter 147 (30.9%), go_up 56 (11.8%), dig_down 45 (9.5%), explore 16 (3.4%), mine 11 (2.3%), craft 3 (0.6%), eat 2 (0.4%), return_home 2 (0.4%)
+runs with >=1 death 66.3%; first death minute median 31.4, IQR 15.2-49.6; first death after iron pick: 86.4%
+stuck runs 66 (22.9%). Last failed call in final 8: go_up:not_reached 30, craft:no_tool 23, deposit:no_chest 4, explore:timeout 2, go_up:timeout 2, none 2, explore:no_path 1, return_home:no_path 1, toss:error 1
+ highest milestone of stuck runs: bank 40, deep 7, mined 16, iron 1, wood 1, none 1; median end minute 57.5; ended at y>0: 27.3%
+ stuck with a no_tool failure in the last 8 calls: 46 (69.7%)
+
+## SENSITIVITY L90: easy, 90-min gift ablation (n=288); per-arm runs for two-sided alpha .05, power .8, unpaired
+| metric | type | mean/p | SD | CV | n/arm for 10% | n/arm for 20% | note |
+|---|---|---|---|---|---|---|---|
+| deposited count | count | 6.90 | 6.57 | 0.95 | 1425 | 357 | final metric |
+| any deposit | binary | 0.809 | 0.393 | - | 306 | 58 | +10% rel |
+| reach wood | binary | 0.938 | 0.242 | - | 22443 | 5333 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach stone | binary | 0.969 | 0.174 | - | 46304 | 10984 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach iron | binary | 0.969 | 0.174 | - | 46304 | 10984 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach deep | binary | 0.955 | 0.208 | - | 31621 | 7506 | 10%: -10% of failure rate; 20%: -20% of failure rate |
+| reach seen | binary | 0.896 | 0.305 | - | 109 | 3072 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach mined | binary | 0.896 | 0.305 | - | 109 | 3072 | 10%: +10% rel; 20%: -20% of failure rate |
+| reach bank | binary | 0.809 | 0.393 | - | 306 | 58 | 10%: +10% rel; 20%: +20% rel |
+| minute of iron (reached only) | time | 5.3 min | 6.5 | 1.23 | 2358 | 590 | 10%/20% faster; conditional on reaching, 279 runs |
+| minute of deep (reached only) | time | 9.8 min | 7.7 | 0.78 | 966 | 242 | 10%/20% faster; conditional on reaching, 275 runs |
+| minute of seen (reached only) | time | 19.6 min | 13.5 | 0.69 | 752 | 188 | 10%/20% faster; conditional on reaching, 258 runs |
+| minute of mined (reached only) | time | 19.2 min | 12.7 | 0.66 | 688 | 172 | 10%/20% faster; conditional on reaching, 258 runs |
+| minute of bank (reached only) | time | 29.2 min | 16.8 | 0.58 | 521 | 131 | 10%/20% faster; conditional on reaching, 233 runs |
+| first bank by minute 30 | binary | 0.569 | 0.495 | - | 1163 | 283 | +10% rel |
+| mined a diamond by minute 20 | binary | 0.594 | 0.491 | - | 1045 | 252 | +10% rel |
+| mined a diamond by minute 30 | binary | 0.726 | 0.446 | - | 540 | 119 | +10% rel |
+
+## CORRELATION with final deposits L90: easy, 90-min gift ablation (Spearman rho; reached-only unless stated)
+- minute of wood vs dep: rho=-0.01 (n=270); reached(wood) vs dep over all runs: rho=0.36
+- minute of stone vs dep: rho=0.06 (n=279); reached(stone) vs dep over all runs: rho=0.25
+- minute of iron vs dep: rho=0.04 (n=279); reached(iron) vs dep over all runs: rho=0.25
+- minute of deep vs dep: rho=-0.05 (n=275); reached(deep) vs dep over all runs: rho=0.31
+- minute of seen vs dep: rho=-0.23 (n=258); reached(seen) vs dep over all runs: rho=0.46
+- minute of mined vs dep: rho=-0.26 (n=258); reached(mined) vs dep over all runs: rho=0.48
+- minute of first bank vs dep (banked runs): rho=-0.28 (n=233)
+- minute of first diamond vs dep (mined runs, 60-min cohort only meaningful): rho=-0.26
+- deaths (eval) vs dep: rho=-0.06; stuck vs dep: rho=-0.36
+- time-in-phase 'deep, no diamond seen' vs dep: rho=-0.20
+
+## SLOT ICC L90: easy, 90-min gift ablation: n=288 runs
+slots 48, slots with >=2 reps 48, reps/slot median 6 max 9
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.177 | 0.049 to 0.301 | 48 | 288 |
+| any deposit | 0.191 | -0.037 to 0.430 | 48 | 288 |
+| reach wood | 0.721 | 0.151 to 1.000 | 48 | 288 |
+| reach stone | 0.457 | -0.091 to 0.892 | 48 | 288 |
+| reach iron | 0.457 | -0.093 to 1.000 | 48 | 288 |
+| reach deep | 0.428 | -0.064 to 0.806 | 48 | 288 |
+| reach seen | 0.392 | -0.054 to 0.664 | 48 | 288 |
+| reach mined | 0.402 | -0.018 to 0.699 | 48 | 288 |
+| reach bank | 0.191 | -0.029 to 0.400 | 48 | 288 |
+| minutes of iron (reached) | 0.013 | -0.067 to 0.138 | 47 | 279 |
+| minutes of mined (reached) | -0.063 | -0.108 to -0.021 | 45 | 257 |
+
+## SLOT+SAME-COMMIT ICC L90: easy, 90-min gift ablation: n=288 runs
+slots 145, slots with >=2 reps 100, reps/slot median 2 max 4
+| metric | ICC(1) | 95% slot-bootstrap CI | slots | runs |
+|---|---|---|---|---|
+| deposited count | 0.218 | 0.088 to 0.402 | 100 | 243 |
+| any deposit | 0.181 | -0.010 to 0.395 | 100 | 243 |
+| reach wood | 0.617 | 0.083 to 1.000 | 100 | 243 |
+| reach stone | 0.712 | 0.123 to 1.000 | 100 | 243 |
+| reach iron | 0.712 | 0.135 to 1.000 | 100 | 243 |
+| reach deep | 0.432 | -0.067 to 0.832 | 100 | 243 |
+| reach seen | 0.410 | 0.051 to 0.676 | 100 | 243 |
+| reach mined | 0.425 | 0.112 to 0.691 | 100 | 243 |
+| reach bank | 0.181 | -0.033 to 0.373 | 100 | 243 |
+| minutes of iron (reached) | 0.491 | 0.351 to 0.677 | 96 | 235 |
+| minutes of mined (reached) | 0.076 | -0.112 to 0.291 | 88 | 215 |
