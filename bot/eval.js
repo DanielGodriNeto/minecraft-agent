@@ -346,13 +346,15 @@ function procRunner(server, slots, per, init) {
   })
 }
 
-async function runShare(share, index, total, minutes, difficulty) {
+// Shared queue: an instance takes the next (batch, arm) as soon as it is free, so none idles while others still run.
+async function runShare(queue, index, total, minutes, difficulty) {
   const runs = []
-  for (const [k, { batch, arm }] of share.entries()) {
-    if (abortedInstances.has(index)) { // the guard stopped this instance: its remaining batches are lost, not run
-      lostSlots.push(...share.slice(k).flatMap(s => s.batch.map(x => ({ slot: x.id, ...(s.arm && { arm: s.arm }) }))))
+  for (let item = queue.shift(); item; item = queue.shift()) {
+    if (abortedInstances.has(index)) { // the guard stopped this instance: the batch it had not started goes back to the others
+      queue.unshift(item)
       break
     }
+    const { batch, arm } = item
     if (runs.length) console.log(`[i${index + 1}] free RAM ${freeGb().toFixed(1)} GB, fits ${pickInstances(freeGb())} instance(s), running ${total}`)
     runs.push(...await runBatch(batch, minutes, difficulty, { instance: { index, total }, arm }))
   }
@@ -369,11 +371,11 @@ async function main([first, last, bots = '10', minutes = '60', instances = 'auto
   const wanted = process.env.FORCE_INSTANCES ? parseInstances(process.env.FORCE_INSTANCES) : pickInstances(freeGb(), instances)
   const workers = Math.min(wanted, batches.length * arms.length)
   console.log(`instances: ${workers} (free RAM ${freeGb().toFixed(1)} GB, requested ${process.env.FORCE_INSTANCES ? `FORCE_INSTANCES=${process.env.FORCE_INSTANCES}` : instances})`)
-  const shares = assignArms(batches, arms, workers)
-  checkDiskFor(shares.map((_, i) => instanceSpec(i, shares.length)))
+  const queue = batches.flatMap(batch => arms.map(arm => ({ batch, arm })))
+  checkDiskFor(Array.from({ length: workers }, (_, i) => instanceSpec(i, workers)))
   fs.mkdirSync(path.dirname(RESULTS), { recursive: true })
   const stopGuard = startMemoryGuard()
-  const runs = (await Promise.all(shares.map((share, i) => runShare(share, i, shares.length, Number(minutes), difficulty)))).flat()
+  const runs = (await Promise.all(Array.from({ length: workers }, (_, i) => runShare(queue, i, workers, Number(minutes), difficulty)))).flat()
   stopGuard()
   console.log(JSON.stringify({ difficulty, ...summarize(runs) }, null, 1))
   if (lostSlots.length) console.log(`memory_guard lost ${lostSlots.length} runs, re-run: ${JSON.stringify(lostSlots)}`)
