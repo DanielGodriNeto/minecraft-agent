@@ -14,6 +14,7 @@ const agent = require('./agent.js')
 const { stopObjective, jitterParams } = agent
 const { longrunFields } = require('./longrun.js')
 const { giveCommands, equipGift, wornPoints } = require('./gift.js')
+const scenario = require('./scenario.js')
 const { summarize, isInvalid, mulberry32 } = require('./metrics.js')
 const os = require('node:os')
 const { execSync } = require('node:child_process')
@@ -101,7 +102,8 @@ async function placeAtSlot(server, bot, slot, gift) {
   assertSpawnSet(await server.command(`spawnpoint ${name} ${stand.x} ${stand.y} ${stand.z}`, SPAWN_REPLY))
   await server.command(`setblock ${chest.x} ${chest.y} ${chest.z} chest`, /Changed the block/)
   await poll(() => bot.health === 20 && bot.food === 20, 10000)
-  if (gift) for (const cmd of giveCommands(name, gift)) await server.command(cmd)
+  if (scenario.isScenario(gift)) await scenario.applyScenario(server, bot, slot, gift)
+  else if (gift) for (const cmd of giveCommands(name, gift)) await server.command(cmd)
   return chest
 }
 
@@ -221,6 +223,7 @@ async function runOne(bot, slot, home, start, minutes, difficulty, log, instance
     bot.once('end', done)
     bot.once('kicked', done)
   })
+  const tracker = scenario.isScenario(gift) && !(home instanceof Error) ? scenario.trackScenario(bot, slot, gift, scenario.oracleModule().aroundSpot) : null
   let result
   try {
     if (home instanceof Error) {
@@ -239,7 +242,8 @@ async function runOne(bot, slot, home, start, minutes, difficulty, log, instance
   } catch (e) {
     result = partial(bot, 'error', e.message) // the bot's own code threw: a failed run, not a harness fault
   }
-  const run = { slot: slot.id, bot: bot.username, run: bot.runTag, ...result, ...(isInvalid(result) && { invalid: true }), minutes: (Date.now() - start) / 60000, difficulty, commit: commitHash(), env: switchesInEffect(), ...(armText && { arm: armText }), ...(gift && { gift, armorPointsEnd: wornPoints(bot) }), ...(instance.total > 1 && { instance: instance.index + 1 }), ...meter?.read(bot) }
+  tracker?.stop()
+  const run = { slot: slot.id, bot: bot.username, run: bot.runTag, ...result, ...(isInvalid(result) && { invalid: true }), minutes: (Date.now() - start) / 60000, difficulty, commit: commitHash(), env: switchesInEffect(), ...(armText && { arm: armText }), ...(gift && { gift, armorPointsEnd: wornPoints(bot) }), ...tracker?.fields(), ...(instance.total > 1 && { instance: instance.index + 1 }), ...meter?.read(bot) }
   return emitRow(run, instance)
 }
 
