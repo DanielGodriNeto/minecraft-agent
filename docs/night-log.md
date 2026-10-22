@@ -88,3 +88,29 @@ deaths: control mean 0.17
 
 ## s1-tunnel verdict (control tunnelLength=33 vs 12 / 70)
 60 pairs. tunnelLength=12: time to first diamond -36 s [-66, -5] (Holm p=0.055), bankSec -52 s [-75, -30] (Holm p=0.012), but mined/100 s is lower (-0.24, ns) and bank rate not higher (-0.03). bankSec is censored at the 360 s run length (control mean 330 with only 17% banking), so a faster mean mostly reflects a few early banks. tunnelLength=70: no effect. Verdict: no yield gain; short tunnels reach the first diamond sooner but mine no more. Discarded; s1-extreme (spacing=1/8, branchY=-45) is the amplified follow-up.
+
+## s1-extreme (2026-10-22 01:56) arms: gift=s1;gift=s1,branchY=-45;gift=s1,spacing=1;gift=s1,spacing=8
+control gift=s1: n=60, scenarios s1
+minedPer100: control mean 0.62
+  gift=s1,spacing=1: 60 pairs, diff -0.16 [-0.60, 0.24] holm p=0.714
+  gift=s1,branchY=-45: 60 pairs, diff 0.06 [-0.06, 0.21] holm p=1.000
+  gift=s1,spacing=8: 53 pairs, diff 0.07 [-0.24, 0.31] holm p=0.714
+firstSec: control mean 252.80
+  gift=s1,spacing=1: 60 pairs, diff 8.22 [-9.19, 25.44] holm p=1.000
+  gift=s1,branchY=-45: 60 pairs, diff 8.83 [-16.30, 33.35] holm p=1.000
+  gift=s1,spacing=8: 53 pairs, diff -8.17 [-31.75, 17.10] holm p=1.000
+bankSec: control mean 318.66
+  gift=s1,spacing=1: 60 pairs, diff -2.39 [-12.59, 8.13] holm p=1.000
+  gift=s1,branchY=-45: 60 pairs, diff 10.78 [-4.77, 31.04] holm p=0.735
+  gift=s1,spacing=8: 53 pairs, diff -2.94 [-16.37, 10.16] holm p=1.000
+banked: control mean 0.18
+  gift=s1,spacing=1: 60 pairs, diff -0.07 [-0.15, 0.00] holm p=0.656
+  gift=s1,branchY=-45: 60 pairs, diff -0.03 [-0.12, 0.05] holm p=0.750
+  gift=s1,spacing=8: 53 pairs, diff -0.06 [-0.13, 0.02] holm p=0.750
+deaths: control mean 0.27
+  gift=s1,spacing=1: 60 pairs, diff -0.12 [-0.28, 0.03] holm p=0.438
+  gift=s1,branchY=-45: 60 pairs, diff -0.08 [-0.23, 0.07] holm p=0.581
+  gift=s1,spacing=8: 53 pairs, diff -0.15 [-0.32, 0.00] holm p=0.438
+
+## s1-extreme verdict (control vs branchY=-45 / spacing=1 / spacing=8)
+60 pairs (53 for spacing=8). Even extreme geometry changes nothing: mined/100 s diffs -0.16 / +0.06 / +0.07 (all CIs span 0), first diamond, bank rate and deaths ns (Holm p>=0.44). Combined with s1-y, s1-spacing and s1-tunnel (all null on 180+ pairs): the s1 scenario is insensitive to mining geometry. Diagnosis: 132 of 233 control-style runs end "stuck" (median 5.4 of 6 min), only 89 mined anything (mean 0.72 diamonds of ~127 available). The bot is not mining for most of the run, so geometry params cannot show. Next: s1-trace (traceLog, no behaviour change) to see what the planner does instead of mining.
