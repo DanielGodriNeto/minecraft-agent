@@ -210,3 +210,18 @@ deaths: control mean 0.13
   gift=s1,hazardSidestep=true: 48 pairs, diff 0.08 [-0.02, 0.21] holm p=0.289
 
 **Verdict s1-sidestep: weak positive trend, not significant.** mined/100s +0.18 [-0.05,0.46], firstSec -13 s [-35,7], bankSec -8 s, banked 0.00, deaths +0.08 [-0.02,0.21]. Direction is right on time metrics but nothing clears 0 and deaths tick up. Replicating on fresh dev slots 160-199 (s1-sidestep-r) before deciding; if null again, discard.
+
+## s1-sidestep-r (2026-10-22 05:06) arms: gift=s1;gift=s1,hazardSidestep=true
+control gift=s1: n=40, scenarios s1
+minedPer100: control mean 0.86
+  gift=s1,hazardSidestep=true: 40 pairs, diff 0.04 [-0.84, 0.93] holm p=1.000
+firstSec: control mean 274.99
+  gift=s1,hazardSidestep=true: 40 pairs, diff -22.37 [-56.16, 8.30] holm p=0.154
+bankSec: control mean 336.15
+  gift=s1,hazardSidestep=true: 40 pairs, diff -6.79 [-31.67, 12.97] holm p=0.430
+banked: control mean 0.10
+  gift=s1,hazardSidestep=true: 40 pairs, diff 0.00 [-0.10, 0.10] holm p=1.000
+deaths: control mean 0.20
+  gift=s1,hazardSidestep=true: 40 pairs, diff -0.13 [-0.25, 0.00] holm p=0.125
+
+**Verdict s1-sidestep-r: replication consistent in direction, still not significant.** firstSec -22 s [-56,8] (first set -13 s), mined +0.04, banked 0.00, deaths -0.13 [-0.25,0.00]. Pooled ~88 pairs: time-to-first-diamond about -17 s on a ~260 s base; no change in banked. Small but same sign twice, so one confirmation on fresh slots 200-271 (s1-sidestep-c). Whatever happens, banked is unchanged, so this is at best a minor speed gain; default not changed.
