@@ -55,12 +55,18 @@ Riscos: a baseline de eval pode estar usando o código. Esperar o fim de qualque
 
 Objetivo: aceitar "colete madeira", "colete diamante", "colete ferro", "pare", "estado", "venha", e também `!get`, `!stop`, `!status`, `!come`.
 
-- [ ] F1.1 [P] Extrair `normalize` (sem acento, minúsculas) de `parse.js` para `bot/chat/normalize.js`.
-- [ ] F1.2 [P] Criar `bot/chat/verbs.json` com os verbos e comandos (colete, pegue, pare, estado, venha) e os sinônimos. Aliases de itens continuam em `goals.json`.
-- [ ] F1.3 Parser único: ancorar no token do comando (ignorar prefixo de plugin como `<Nome>` ou `[Rank]`), remetente vindo do evento `chat`/`whisper`, não do texto.
-- [ ] F1.4 Prefixo `!` opcional. Sem `!`, exigir o nome do bot ou whisper (decisão assumida; ver abaixo).
-- [ ] F1.5 Ligar o parser único em `bot.js`, com `commands.js` como fallback atrás da flag.
-- [ ] F1.6 Testes: tabela de frases válidas e inválidas, incluindo prefixo de plugin e acento.
+- [x] F1.1 [P] Extrair `normalize` (sem acento, minúsculas) de `parse.js` para `bot/chat/normalize.js`. Commit `1535f61`.
+- [x] F1.2 [P] Criar `bot/chat/verbs.json` com os verbos e comandos (colete, pegue, pare, estado, venha) e os sinônimos. Aliases de itens continuam em `goals.json`. Commit `1535f61`.
+- [x] F1.3 Parser único: ancorar no token do comando (ignorar prefixo de plugin como `<Nome>` ou `[Rank]`), remetente vindo do evento `chat`/`whisper`, não do texto. Commit `982da62`.
+- [x] F1.4 Prefixo `!` opcional. Sem `!`, exigir o nome do bot ou whisper (decisão assumida; ver abaixo). Commit `982da62`.
+- [x] F1.5 Ligar o parser único em `bot.js`, com `commands.js` como fallback atrás da flag `CHAT_V2`. Commit `982da62`.
+- [x] F1.6 Testes: tabela de frases válidas e inválidas, incluindo prefixo de plugin e acento. Commit `cb94033`. `npm test` 467 passando; `smoke_chat_v2.js` 17/17.
+
+Pendências abertas de F1 (não bloqueiam F1, entram antes de F3/F4):
+- Teto de tokens em `parseChat` (~40). Fuzzy com ~3000 palavras repetidas custa ~1,9 s (só dono; chat de 256 caracteres impede).
+- Resposta para ordem natural acima do teto (ex.: "colete diamante 99999"): hoje ignorada sem resposta.
+- DoS no pareamento: trava global de 15 min (F3 deve tratar).
+- Expiração do código de pareamento (10 min, sem regeneração).
 
 Arquivos: `bot/chat/parse.js`, `bot/chat/normalize.js` (novo), `bot/chat/verbs.json` (novo), `bot/commands.js`, `bot/bot.js`, `tests/chat_parse.test.js`, `tests/commands.test.js`.
 Aceite: 100% dos casos de `tests/chat_commands.test.js` passam; 0 ordens disparadas em 50 frases neutras do tipo "eu colhi madeira ontem".

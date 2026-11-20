@@ -71,6 +71,15 @@ Fatos de código (F0):
 - `CHAT_V2=1` liga `parseChat` e `createAuth` em `bot/bot.js` (F0.3, `4771287`, `ba6436d`). Desligado por padrão. Pareamento por whisper `pair <código>`; código só no terminal; env `CHAT_AUTH=pairing` e `CHAT_OWNER_STORE` (`logs/owner.json`, no gitignore). UUID v3 derivado de conta offline é recusado, salvo `ALLOW_OFFLINE_OWNER=1`. `npm test` com 364 passando. Não testado em servidor real.
 - Pendências baixas de F0.3: qualquer jogador pode travar o pareamento por 15 min após 5 erros; código expira em 10 min e não é regenerado; testes `chat_auth`/`chat_parse` fora do script `npm test`; ordens que não são de diamante respondem "só posso pegar diamante" no modo `CHAT_V2`. Próximo passo: teste de fumaça ao vivo com `CHAT_V2=1`, sem eval rodando.
 
+Fatos de código (F1, atrás de `CHAT_V2`):
+- Parser único: `bot/chat/parse.js` (`classify`, `stripPluginPrefixes`, opção `whisper`), `bot/chat/normalize.js`, `bot/chat/verbs.json`. Testes: `tests/chat_commands.test.js`. `npm test` inclui `chat_auth`, `chat_parse`, `chat_dispatch`, `chat_commands` (commits `1535f61`, `982da62`, `cb94033`).
+- "pare" só dispara como primeira palavra depois do nome do bot ou de enchimento; no meio da frase não dispara.
+- `commands.js` só responde como fallback quando o parser devolve `unknown` e a mensagem começa com `!` (`!store`, `!get` acima do teto).
+- Ordem natural acima do teto ("colete diamante 99999") é ignorada sem resposta. Metas que não são diamante respondem "só posso pegar diamante" até a F2.
+- Revisão de segurança independente: sem problema médio ou maior.
+- Verificação: `npm test` 467 passando; `smoke_chat_v2.js` 17/17.
+- Pendências abertas de F1: teto de tokens (~40) em `parseChat`; resposta para over-cap em linguagem natural; DoS do pareamento (trava de 15 min); expiração do código de pareamento.
+
 Histórico do git:
 - O histórico foi reescrito uma vez para remover um trailer `Co-Authored-By`. Backup local: branch `backup/pre-reword`.
 
