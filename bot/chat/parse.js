@@ -1,20 +1,20 @@
 // Chat tier 1: owner + addressed + rules/aliases/fuzzy -> intent. Pure; no I/O, no LLM.
 const defaultGoals = require('../goals/goals.json')
 
+const verbs = require('./verbs.json')
+const { normalize } = require('./normalize.js')
+
 const MAX_COUNT = 2304
-const STOP_ANY = new Set(['stop', 'pare', 'parar', 'halt', 'cancela', 'cancele', 'cancel', 'chega', 'abort'])
+const STOP_ANY = new Set(verbs.stop)
 const NEGATIONS = new Set(['nao', 'dont', 'don', 'not', 'never', 'nunca'])
-const STATUS_PHRASES = ['status', 'como esta', 'como vai', 'o que esta fazendo', 'what are you doing', 'how are you', 'progresso', 'progress']
-const COME_FIRST = new Set(['vem', 'venha', 'come'])
-const GOAL_VERBS = new Set(['pegue', 'pega', 'pegar', 'consiga', 'consegue', 'conseguir', 'get', 'mine', 'minere', 'minerar', 'mina',
-  'traga', 'trazer', 'traz', 'bring', 'fetch', 'find', 'ache', 'achar', 'encontre', 'encontrar', 'quero', 'want', 'give',
-  'busque', 'buscar', 'colete', 'coletar', 'collect', 'gather', 'craft', 'faca', 'fazer', 'make'])
+const STATUS_PHRASES = verbs.status
+const COME_FIRST = new Set(verbs.come)
+const GOAL_VERBS = new Set(verbs.get)
 const MAX_WORDS = new Set(['todos', 'todas', 'tudo', 'max', 'maximo', 'maximum', 'all', 'everything', 'monte', 'lots'])
 const NUMBER_WORDS = { um: 1, uma: 1, one: 1, dois: 2, duas: 2, two: 2, tres: 3, three: 3, quatro: 4, four: 4, cinco: 5, five: 5,
   seis: 6, six: 6, sete: 7, seven: 7, oito: 8, eight: 8, nove: 9, nine: 9, dez: 10, ten: 10 }
 const DIGITS = /^x?(\d+)x?$/
 
-const normalize = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const tokenize = s => normalize(s).match(/[a-z0-9_]+/g) ?? []
 
 // Optimal-string-alignment edit distance (insert/delete/substitute/adjacent swap).
