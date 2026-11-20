@@ -67,14 +67,15 @@ const parseOrCap = message => parseCommand(message) ?? (isOverCapGet(message) ? 
 // Pure dispatch. Legacy (v2 off): isOwner on the player + parseCommand, exactly as before.
 // v2: sender comes from the chat/whisper event, owner check is uuid-based (createAuth), parseChat rate-limits.
 // '!' commands (e.g. !store, which parseChat lacks) still work in v2 but only for the authorised owner.
-function resolveCommand({ v2, username, message, player, botName, legacyAuth, auth, limiter }) {
+function resolveCommand({ v2, username, message, player, botName, legacyAuth, auth, limiter, whisper = false }) {
   if (!v2) return isOwner(player, legacyAuth) ? parseOrCap(message) : null
   const uuid = player?.uuid
-  const intent = parseChat({ sender: username, text: message, botName, isOwner: n => auth.isOwner(n, uuid), limiter })
+  const intent = parseChat({ sender: username, text: message, botName, isOwner: n => auth.isOwner(n, uuid), limiter, whisper })
   switch (intent.kind) {
     case 'status': case 'stop': case 'come': return { cmd: intent.kind }
     case 'goal': return intent.item === 'diamond' ? { cmd: 'get', item: 'diamond', count: intent.count } : { cmd: 'unsupported', item: intent.item }
-    case 'ignore': return message.trim().startsWith('!') && auth.isOwner(username, uuid) ? parseOrCap(message) : null
+    // commands.js fallback for '!' forms the parser lacks (!store, over-cap !get). Only after the owner passed parseChat (rate limit kept).
+    case 'unknown': return message.trim().startsWith('!') && auth.isOwner(username, uuid) ? parseOrCap(message.trim()) : null
     default: return null
   }
 }
@@ -113,7 +114,7 @@ function wireChatV2(bot) {
       const paired = v2auth.handleWhisper(username, player?.uuid, message)
       if (paired.reply) return say(paired.reply)
     }
-    const command = resolveCommand({ v2: true, username, message, player, botName: bot.username, auth: v2auth, limiter })
+    const command = resolveCommand({ v2: true, username, message, player, botName: bot.username, auth: v2auth, limiter, whisper: isWhisper })
     if (command) Promise.resolve(handleCommand(bot, command, player, say)).catch(console.error)
   }
   bot.on('chat', (u, m) => onMessage(u, m, false))

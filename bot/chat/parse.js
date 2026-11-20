@@ -9,6 +9,7 @@ const STOP_ANY = new Set(verbs.stop)
 const NEGATIONS = new Set(['nao', 'dont', 'don', 'not', 'never', 'nunca'])
 const STATUS_PHRASES = verbs.status
 const COME_FIRST = new Set(verbs.come)
+const FILLERS = new Set(verbs.fillers)
 const GOAL_VERBS = new Set(verbs.get)
 const MAX_WORDS = new Set(['todos', 'todas', 'tudo', 'max', 'maximo', 'maximum', 'all', 'everything', 'monte', 'lots'])
 const NUMBER_WORDS = { um: 1, uma: 1, one: 1, dois: 2, duas: 2, two: 2, tres: 3, three: 3, quatro: 4, four: 4, cinco: 5, five: 5,
@@ -92,26 +93,40 @@ function createRateLimiter({ minIntervalMs = 2000, now = Date.now } = {}) {
   }
 }
 
+// Anchored on the command token: it must lead the message (after the bot name and filler words).
 function classify(tokens, text, goals) {
   if (tokens.some(t => NEGATIONS.has(t))) return { kind: 'unknown', text }
-  if (tokens.some(t => STOP_ANY.has(t)) || tokens[0] === 'para') return { kind: 'stop' }
-  const joined = tokens.join(' ')
-  if (STATUS_PHRASES.some(p => joined.includes(p))) return { kind: 'status' }
-  const goal = parseGoal(tokens, goals)
+  const start = tokens.findIndex(t => !FILLERS.has(t))
+  const lead = start < 0 ? [] : tokens.slice(start)
+  const head = lead[0]
+  if (STOP_ANY.has(head) || head === 'para') return { kind: 'stop' }
+  const joined = `${lead.join(' ')} `
+  if (STATUS_PHRASES.some(p => joined.startsWith(`${p} `))) return { kind: 'status' }
+  const goal = GOAL_VERBS.has(head) ? parseGoal(lead, goals) : null
   if (goal) return goal
-  if (COME_FIRST.has(tokens[0]) || tokens.includes('aqui')) return { kind: 'come' }
+  if (COME_FIRST.has(head) || head === 'aqui') return { kind: 'come' }
   return { kind: 'unknown', text }
 }
 
-function parseChat({ sender, text, botName, owners, isOwner, limiter, goals = defaultGoals }) {
+// Plugin chat decorations such as `<Nome>` or `[Rank]`; the sender is never read from the text.
+const PLUGIN_PREFIX = /^\s*(?:<[^<>]{1,32}>|\[[^\][]{1,32}\])\s*:?/
+function stripPluginPrefixes(text) {
+  let rest = text
+  for (let prev = null; prev !== rest;) { prev = rest; rest = rest.replace(PLUGIN_PREFIX, '') }
+  return rest
+}
+
+// whisper: addressed by channel. A leading `!` also addresses the bot. Otherwise the bot name must appear in the text.
+function parseChat({ sender, text, botName, owners, isOwner, limiter, whisper = false, goals = defaultGoals }) {
   const ignore = { kind: 'ignore' }
   if (typeof sender !== 'string' || typeof text !== 'string') return ignore
   // isOwner (uuid-aware) wins over the name list when provided.
   const allowed = typeof isOwner === 'function' ? isOwner(sender) === true : (owners ?? []).some(o => normalize(o) === normalize(sender))
   if (!allowed) return ignore
   const name = normalize(botName)
-  const all = tokenize(text)
-  if (!all.includes(name)) return ignore
+  const body = stripPluginPrefixes(text).trim()
+  const all = tokenize(body)
+  if (!(whisper || body.startsWith('!') || all.includes(name))) return ignore
   const tokens = all.filter(t => t !== name)
   const intent = classify(tokens, text.trim(), goals)
   if (intent.kind !== 'stop' && limiter && !limiter.allow(sender)) return ignore // stop is never throttled

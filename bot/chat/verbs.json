@@ -1,6 +1,6 @@
 {
   "stop": ["stop", "pare", "parar", "halt", "cancela", "cancele", "cancel", "chega", "abort"],
-  "status": ["status", "como esta", "como vai", "o que esta fazendo", "what are you doing", "how are you", "progresso", "progress"],
+  "status": ["status", "estado", "como esta", "como vai", "o que esta fazendo", "what are you doing", "how are you", "progresso", "progress"],
   "come": ["vem", "venha", "come"],
   "get": ["pegue", "pega", "pegar", "consiga", "consegue", "conseguir", "get", "mine", "minere", "minerar", "mina",
     "traga", "trazer", "traz", "bring", "fetch", "find", "ache", "achar", "encontre", "encontrar", "quero", "want", "give",
