@@ -1,0 +1,94 @@
+# Memória de longo prazo do projeto
+
+Mantida pelo orquestrador (Claude principal). Atualizar ao fim de cada sessão ou marco e commitar.
+Padrões assumidos e perguntas em aberto ficam marcados abaixo; confirmar com o usuário quando possível.
+
+## Estado atual
+
+- Bot Mineflayer que minera diamantes (comando `!get diamond max`). Planejador escrito à mão em `bot/planner.js` e `bot/skills.js`.
+- Servidor Paper 1.21.11.
+- Resultados: gate 71/100 (IC 62–80%, ~5,5 diamantes/h); dev 77/100; 424 diamantes depositados.
+- Testes A/B noturnos. O último: `veinScan=true` reduziu ~156 s até o 1º diamante (p=0,000).
+- ML (Fases 3 e 4 do `PLAN.md`) NÃO iniciado. `agent/` tem só `requirements.txt` e um `.venv` com torch, gymnasium e numpy.
+- Não existe nenhum checkpoint (`.pt`/`.onnx`) em lugar nenhum.
+- Pendências em `docs/PENDING_DECISIONS.md`: dificuldade alvo; ligar parseChat, auth e expand no `bot.js` e no `planner.js`; limitar `!get diamond` a 1e20.
+
+## Objetivos do usuário
+
+Registrados em 20/11/2026:
+1. Rodar o bot em um servidor real de Minecraft.
+2. Dar ordens pelo chat do jogo, só por jogadores na whitelist, com comandos como "colete madeira" e "colete diamante".
+3. Aumentar o número de agentes (investigar Horizon).
+4. Investigar a tecnologia que reduz ~100 MB de RAM do servidor.
+5. Trabalhar sempre com subagentes Haiku em paralelo, com o orquestrador cuidando da memória de longo prazo.
+
+## Descobertas de pesquisa (com links)
+
+**Redução de ~100 MB de RAM ("-100 MB")**
+- Provável candidato: Pumpkin, servidor em Rust, ~100 MB ocioso segundo https://botmonster.com/self-hosting/pumpkin-minecraft-server-in-rust-status/ e https://snowiiii.github.io/Pumpkin-Website/about/benchmarks.html.
+- Ressalvas: é experimental, sem versão estável, sem API Bukkit/Paper, números auto-declarados e sem teste com mineflayer. A notícia original não foi localizada.
+- Forks do Paper (Purpur, Folia, Leaf) não economizam memória: https://mineguard.pro/en/blog/minecraft-server-performance-benchmarks-2026
+- ZGC usa 10–20% mais memória que G1: https://mineguard.pro/en/blog/zgc-vs-g1gc-minecraft-java-21-benchmark
+- Recomendação: Paper + G1 (flags Aikar) + heap fixa + view distance reduzida.
+- Dado do projeto `mc-perf` (servidor ATM10, NeoForge 1.21.1): Lithium + G1 com `MaxGCPauseMillis=50` levou o MSPT de 49,4 para ~21,7 ms. Heap de 8 GB = 10 GB de uso. Nada foi medido com bots.
+
+**Horizon (escala de agentes)**
+- Documentação: https://gideonwhite1029.github.io/Horizon-Documentation/fake-player.html descreve um servidor com fake players (`/bot`), baseado em Leaves, com docs de 2024 para 1.21.1.
+- No `mc-perf` há `PLANO-HORIZON.md` e o projeto Rust `C:\Users\Mancato\horizon-turbo`. A interpretação ainda não está resolvida.
+- Esse plano cita 50 bots a 20 TPS e 100 bots a ~10 TPS. São estimativas do plano, não medições.
+- Folia exige ≥16 núcleos reais e plugins compatíveis: https://docs.papermc.io/folia/faq/
+- Não há números publicados por bot. O estudo da Okanagan recomenda um processo Node por bot: https://www.okanagan.bc.ca/sites/default/files/2024-03/utilizing_minecraft_bots_to_optimize_game_server_performance_and_deployment.pdf
+- Plano de medição: 1, 2, 5 e 10 bots.
+
+**Chat e autorização**
+- Eventos do mineflayer: `whisper`, `chat`, `messagestr`.
+- Autorizar por UUID via `bot.players`, nunca por nome. Em `online-mode=false` o UUID é forjável.
+- Whisper como canal preferido.
+- Plugins (EssentialsX, LuckPerms) alteram o formato das mensagens: o parser deve ancorar no token do comando e usar o remetente do evento.
+- Rate-limit de saída de 1–2 s, sem repetir, ignorar as próprias mensagens, reconexão com backoff.
+- Chat assinado (1.19+) pode causar kick por "out-of-order".
+
+**Riscos e conta**
+- Hypixel e redes grandes proíbem automação: https://support.hypixel.net/hc/en-us/articles/6472550754962/
+- O EULA da Mojang não cita bots, mas a conta pode ser suspensa.
+- Usar conta Microsoft secundária, só em servidor próprio, de amigos ou com permissão escrita.
+- O cache do prismarine-auth é credencial: nunca versionar.
+
+**Itens do jogo**
+- "madeira" = 11 tipos de tronco: oak, spruce, birch, jungle, acacia, dark_oak, mangrove, cherry, pale_oak, crimson_stem, warped_stem. Usar o nome exato; evitar `stripped_*`, `*_wood` e `*_planks`.
+- "diamante" = `diamond_ore` e `deepslate_diamond_ore`. Exige picareta de ferro e y ≤ 15 (melhor -58).
+- "ferro" é ambíguo: `raw_iron` (minério) vs `iron_ingot` (lingote).
+- Cuidado com lava, Silk Touch e Fortune.
+
+## Decisões tomadas e padrões assumidos
+
+Todos os itens abaixo são padrões assumidos. Confirmar com o usuário.
+- Bot com comandos antes da IA (padrão assumido, confirmar com o usuário).
+- "madeira" = qualquer tronco (padrão assumido, confirmar com o usuário).
+- Ordens simultâneas em fila FIFO (padrão assumido, confirmar com o usuário).
+- Servidor alvo local ou de amigos até haver permissão (padrão assumido, confirmar com o usuário).
+- Servidor dos bots idealmente em máquina separada do PC (padrão assumido, confirmar com o usuário).
+- Commits sem atribuição de IA, por regra original do CLAUDE.md (confirmar com o usuário).
+
+## Perguntas em aberto
+
+1. Prioridade: comandos antes da IA?
+2. Qual tipo de madeira: qualquer tronco ou algum específico?
+3. Ordens simultâneas: fila ou recusar?
+4. Qual servidor-alvo e quem dá a permissão por escrito?
+5. A máquina dos bots será separada do PC?
+6. O que é exatamente o "Horizon" do usuário? É o `horizon-turbo`?
+7. De onde veio a notícia do "-100 MB"?
+
+## Onde estão as coisas
+
+- Repositório local: `C:\Users\Mancato\Documents\Github\minecraft-agent`. É o mais recente, HEAD `66f4238` (22/10/2026).
+- GitHub: `DanielGodriNeto/minecraft-agent` (público). Está atrás do local; último push em 11/10/2026, commit `c33ee9c`.
+- `C:\Users\Mancato\minecraft-agent` é uma cópia antiga, só com `PLAN.md`.
+- `mc-perf` e `horizon-turbo` são projetos separados.
+- O histórico de sessões do Claude Code provavelmente está em `C:\Users\Mancato\.claude\projects`. Pasta protegida, não lida.
+- Ainda não existem `docs/ROADMAP.md` nem `docs/GRAPH.md`.
+
+## Histórico de sessões
+
+- 20/11/2026: sessão de organização. Criados `docs/MEMORY.md` e a seção "Como trabalhar neste projeto" no `CLAUDE.md`. Registrados os objetivos do usuário e a pesquisa sobre servidor leve, Horizon, chat e itens. Nenhum código do bot foi alterado.
