@@ -6,6 +6,7 @@ const { parseCommand, isOverCapGet, isOwner, MAX_COUNT } = require('./commands.j
 const { parseChat, createRateLimiter } = require('./chat/parse.js')
 const { createAuth, isOfflineUuid } = require('./chat/auth.js')
 const { trackRecipeBook, runSkill, skillMovements } = require('./skills.js')
+const { itemGoal } = require('./items.js')
 const { runObjective, stopObjective } = require('./agent.js')
 const { keepHitboxOutOfBlocks, patchItemEnchants } = require('./physicsfix.js')
 
@@ -46,6 +47,14 @@ async function startObjective(bot, { item, count }, say = m => bot.chat(m)) {
   say(`Objective ended (${result.reason}): deposited ${result.deposited} ${item}.`)
 }
 
+// Known chat items parse into a valid goal but the planner only runs diamond; anything else gets a plain refusal.
+function unsupportedReply(item) {
+  const goal = itemGoal(item, 1)
+  if (!goal) return `I don't know how to get ${item}.`
+  const tool = goal.toolMin ? ` (needs ${goal.toolMin})` : ''
+  return `I understood ${item}${tool}, but I can only get diamond for now.`
+}
+
 function handleCommand(bot, command, owner, say = m => bot.chat(m)) {
   switch (command.cmd) {
     case 'overcap': return say(`Quantidade maxima: ${MAX_COUNT}.`)
@@ -57,7 +66,7 @@ function handleCommand(bot, command, owner, say = m => bot.chat(m)) {
       if (!owner.entity) return say("I can't see you.")
       stopObjective(bot)
       return runSkill(bot, 'approach', owner.entity)
-    case 'unsupported': return say(`I can only get diamond for now, not ${command.item}.`)
+    case 'unsupported': return say(unsupportedReply(command.item))
   }
 }
 

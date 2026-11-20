@@ -17,7 +17,7 @@ const CASES = [
   ['Bot, minere 10 diamantes por favor', goal('diamond', 10)],
   ['Bot, pegue diamantes para mim', goal('diamond', 'max')],
   ['Bot, me traga um monte de diamantes', goal('diamond', 'max')],
-  ['Bot, pegue 3 ferro', goal('iron_ingot', 3)],
+  ['Bot, pegue 3 ferro', goal('raw_iron', 3)],
   ['Bot, consiga uma picareta de ferro', goal('iron_pickaxe', 1)],
   ['Bot, faça um escudo', goal('shield', 1)],
   ['Bot, consiga um balde', goal('bucket', 1)],
@@ -25,7 +25,7 @@ const CASES = [
   ['Bot, get diamond max', goal('diamond', 'max')],
   ['Bot, get 3 diamonds', goal('diamond', 3)],
   ['Bot, mine all diamonds', goal('diamond', 'max')],
-  ['Bot: get me five iron', goal('iron_ingot', 5)],
+  ['Bot: get me five iron', goal('raw_iron', 5)],
   ['Bot, craft an iron pickaxe', goal('iron_pickaxe', 1)],
   ['Bot, bring me a furnace', goal('furnace', 1)],
   // fuzzy typos
@@ -33,7 +33,7 @@ const CASES = [
   ['Bot, get diamnod', goal('diamond', 1)],
   ['Bot, get 2 dimaond', goal('diamond', 2)],
   ['Bot, consiga picareta de fero', goal('iron_pickaxe', 1)],
-  ['Bot, get irno', goal('iron_ingot', 1)],
+  ['Bot, get irno', goal('raw_iron', 1)],
   // stop
   ['Bot, para', { kind: 'stop' }],
   ['Bot, pare', { kind: 'stop' }],
