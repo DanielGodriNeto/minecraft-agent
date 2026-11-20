@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const mineflayer = require('mineflayer')
 const { pathfinder } = require('mineflayer-pathfinder')
-const { parseCommand, isOwner } = require('./commands.js')
+const { parseCommand, isOverCapGet, isOwner, MAX_COUNT } = require('./commands.js')
 const { parseChat, createRateLimiter } = require('./chat/parse.js')
 const { createAuth, isOfflineUuid } = require('./chat/auth.js')
 const { trackRecipeBook, runSkill, skillMovements } = require('./skills.js')
@@ -48,6 +48,7 @@ async function startObjective(bot, { item, count }, say = m => bot.chat(m)) {
 
 function handleCommand(bot, command, owner, say = m => bot.chat(m)) {
   switch (command.cmd) {
+    case 'overcap': return say(`Quantidade maxima: ${MAX_COUNT}.`)
     case 'status': return say(status(bot))
     case 'store': return setStorage(bot, command.pos, owner, say)
     case 'get': return startObjective(bot, command, say)
@@ -60,17 +61,20 @@ function handleCommand(bot, command, owner, say = m => bot.chat(m)) {
   }
 }
 
+// An over-cap !get is not a command, but the owner still gets told why it was refused.
+const parseOrCap = message => parseCommand(message) ?? (isOverCapGet(message) ? { cmd: 'overcap' } : null)
+
 // Pure dispatch. Legacy (v2 off): isOwner on the player + parseCommand, exactly as before.
 // v2: sender comes from the chat/whisper event, owner check is uuid-based (createAuth), parseChat rate-limits.
 // '!' commands (e.g. !store, which parseChat lacks) still work in v2 but only for the authorised owner.
 function resolveCommand({ v2, username, message, player, botName, legacyAuth, auth, limiter }) {
-  if (!v2) return isOwner(player, legacyAuth) ? parseCommand(message) : null
+  if (!v2) return isOwner(player, legacyAuth) ? parseOrCap(message) : null
   const uuid = player?.uuid
   const intent = parseChat({ sender: username, text: message, botName, isOwner: n => auth.isOwner(n, uuid), limiter })
   switch (intent.kind) {
     case 'status': case 'stop': case 'come': return { cmd: intent.kind }
     case 'goal': return intent.item === 'diamond' ? { cmd: 'get', item: 'diamond', count: intent.count } : { cmd: 'unsupported', item: intent.item }
-    case 'ignore': return message.trim().startsWith('!') && auth.isOwner(username, uuid) ? parseCommand(message) : null
+    case 'ignore': return message.trim().startsWith('!') && auth.isOwner(username, uuid) ? parseOrCap(message) : null
     default: return null
   }
 }
@@ -129,7 +133,7 @@ function createBot(opts = {}, auth = authFromEnv()) {
   if (!(process.env.CHAT_V2 === '1' && wireChatV2(bot))) bot.on('chat', (username, message) => {
     const owner = bot.players[username]
     if (!bot.entity || !isOwner(owner, auth)) return
-    const command = parseCommand(message)
+    const command = parseOrCap(message)
     if (command) Promise.resolve(handleCommand(bot, command, owner)).catch(console.error)
   })
   return bot

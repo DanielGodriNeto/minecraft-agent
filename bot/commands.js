@@ -3,6 +3,12 @@ const INT = /^-?\d+$/
 const POS_INT = /^[1-9]\d*$/
 const MAX_COUNT = 2304
 
+// True only for a well-formed `!get <item> <n>` whose n is above MAX_COUNT (the owner gets a reply for this case).
+function isOverCapGet(message) {
+  const [head, item, n, ...rest] = message.trim().split(/\s+/)
+  return head === '!get' && rest.length === 0 && ITEMS.has(item) && POS_INT.test(n) && Number(n) > MAX_COUNT
+}
+
 function parseCommand(message) {
   const [head, ...args] = message.trim().split(/\s+/)
   switch (head) {
@@ -36,4 +42,4 @@ function isOwner(player, { ownerName, ownerUuid, allowOffline }) {
   return Boolean(ownerUuid) && player.uuid === ownerUuid
 }
 
-module.exports = { parseCommand, isOwner }
+module.exports = { parseCommand, isOverCapGet, isOwner, MAX_COUNT }

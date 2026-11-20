@@ -47,3 +47,14 @@ test('chatV2Auth refuses offline-derived (v3) owner uuid unless ALLOW_OFFLINE_OW
     for (const [k, v] of [['OWNER_UUID', saved.u], ['ALLOW_OFFLINE_OWNER', saved.a]]) v === undefined ? delete process.env[k] : (process.env[k] = v)
   }
 })
+
+test('over-cap !get: owner gets the overcap reply in both modes, strangers and in-cap counts do not', () => {
+  const over = '!get diamond 2305'
+  assert.deepEqual(resolveCommand({ ...base, v2: false, message: over }), { cmd: 'overcap' })
+  assert.deepEqual(resolveCommand({ ...base, v2: true, message: over }), { cmd: 'overcap' })
+  assert.equal(resolveCommand({ ...base, v2: false, message: over, player: { username: 'Alice', uuid: 'x' } }), null)
+  assert.equal(resolveCommand({ ...base, v2: true, message: over, player: { username: 'Alice', uuid: 'spoof' } }), null)
+  assert.deepEqual(resolveCommand({ ...base, v2: true, message: '!get diamond 2304' }), { cmd: 'get', item: 'diamond', count: 2304 })
+  assert.deepEqual(resolveCommand({ ...base, v2: false, message: '!get diamond 2304' }), { cmd: 'get', item: 'diamond', count: 2304 })
+  assert.deepEqual(resolveCommand({ ...base, v2: false, message: '!get diamond 99999999999999999' }), { cmd: 'overcap' })
+})
