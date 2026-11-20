@@ -213,10 +213,10 @@ graph LR
 | `analysis/sim/tunnels.js` | Offline tunnel model on the real world's diamonds (no server). Parallel 1x2 tunnels along x at height y (cells | - | 28 |
 | `bot/agent.js` | Loop do objetivo (runObjective): observa, pede acao ao planner, executa skill, recupera falhas | afterSkill, chargeLinger, createStuckTracker, effectiveSurface, escalate, finish, forceEscape, handleDeath (+16) | 620 |
 | `bot/bench.js` | Benchmark de contagem de bots (logs/bench.jsonl) | cpuPercent, evaluate, median, parseCounts, parseTps, recommend | 123 |
-| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | chatV2Auth, createBot, resolveCommand | 142 |
+| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | chatV2Auth, createBot, resolveCommand | 146 |
 | `bot/chat/auth.js` | Pareamento do dono por whisper e lista de donos (nao ligado ao bot.js) | createAuth, isOfflineUuid, offlineUuid | 137 |
 | `bot/chat/parse.js` | Parser de chat em linguagem natural e rate limiter (nao ligado ao bot.js) | createRateLimiter, editDistance, parseChat | 121 |
-| `bot/commands.js` | Parser dos comandos do chat do jogo e checagem de dono por UUID | isOwner, parseCommand | 39 |
+| `bot/commands.js` | Parser dos comandos do chat do jogo e checagem de dono por UUID | MAX_COUNT, isOverCapGet, isOwner, parseCommand | 45 |
 | `bot/eval.js` | Harness A/B: roda bots nos slots e grava logs/eval.jsonl | MAX_BOTS, SLOTS, assertSpawnSet, assignArms, chunk, clearStandCommand, distribute, giftOf (+17) | 385 |
 | `bot/gift.js` | Presentes e equipamento iniciais para o harness de avaliacao (PRESETS) | PRESETS, equipGift, giveCommands, wornPoints | 47 |
 | `bot/goals/expand.js` | Expande metas de goals.json (usado por chat/parse.js) | ExpandError, expand | 158 |
@@ -236,7 +236,7 @@ graph LR
 | `tests/agent.test.js` | - | - | 614 |
 | `tests/bench.test.js` | - | - | 54 |
 | `tests/chat_auth.test.js` | - | - | 200 |
-| `tests/chat_dispatch.test.js` | - | - | 49 |
+| `tests/chat_dispatch.test.js` | - | - | 60 |
 | `tests/chat_parse.test.js` | - | - | 123 |
 | `tests/combat.test.js` | Observational live test (needs the flat-world dev server): can the existing shelter/fight skills handle an adj | - | 332 |
 | `tests/commands.test.js` | - | - | 51 |

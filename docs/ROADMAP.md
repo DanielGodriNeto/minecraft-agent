@@ -43,8 +43,8 @@ Objetivo: decidir o que está pendente antes de mudar comportamento.
 - [x] F0.1 Decidir dificuldade alvo: normal (dono, 20/11/2026).
 - [x] F0.2 Aplicar teto ao número de `!get` em `commands.js` (mesmo `MAX_COUNT = 2304` de `parse.js`). Rejeitar strings longas de dígitos. Commit `d918690`.
 - [x] F0.3 Ligar `parseChat` e `createAuth` em `bot.js` atrás de `CHAT_V2=1`, desligado por padrão. Commits `4771287` e `ba6436d`. Sem teste em servidor real.
-- [ ] F0.4 Decidir o destino de `goals/expand.js` (ligar em `planner.js` atrás de flag, ou marcar como morto). Não apagar.
-- [ ] F0.5 Confirmar whitelist (`white-list=true`, `enforce-whitelist=true`) para offline-mode.
+- [x] F0.4 Decidir o destino de `goals/expand.js`: fica no repo, sem ligação e sem alteração, até a F2 precisar dele. Não apagado. `expand.js` é puro e nenhum outro arquivo o referencia (grep). Decidido em 20/11/2026.
+- [x] F0.5 Confirmar whitelist (`white-list=true`, `enforce-whitelist=true`) para offline-mode. Confirmado em `server/server.properties` e `server/diamonds.properties`. Com `online-mode=false`, as ordens dependem da whitelist mais a guarda de UUID offline do CHAT_V2. Fase F0 fechada.
 
 Arquivos: `bot/commands.js`, `bot/bot.js`, `tests/commands.test.js`, `docs/PENDING_DECISIONS.md`.
 Aceite: `npm test` verde; `!get diamond` com 21 dígitos é rejeitado; com `CHAT_V2` desligado o comportamento é idêntico ao atual.
