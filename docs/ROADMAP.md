@@ -40,9 +40,9 @@ A IA aprendida (PLAN.md, fases 3 e 4) fica por último, quando comandos e servid
 
 Objetivo: decidir o que está pendente antes de mudar comportamento.
 
-- [ ] F0.1 Decidir dificuldade alvo (easy ou normal). Pergunta ao dono.
-- [ ] F0.2 Aplicar teto ao número de `!get` em `commands.js` (mesmo `MAX_COUNT = 2304` de `parse.js`). Rejeitar strings longas de dígitos.
-- [ ] F0.3 Ligar `parseChat` e `createAuth` em `bot.js` atrás de `CHAT_V2=1`, desligado por padrão.
+- [x] F0.1 Decidir dificuldade alvo: normal (dono, 20/11/2026).
+- [x] F0.2 Aplicar teto ao número de `!get` em `commands.js` (mesmo `MAX_COUNT = 2304` de `parse.js`). Rejeitar strings longas de dígitos. Commit `d918690`.
+- [x] F0.3 Ligar `parseChat` e `createAuth` em `bot.js` atrás de `CHAT_V2=1`, desligado por padrão. Commits `4771287` e `ba6436d`. Sem teste em servidor real.
 - [ ] F0.4 Decidir o destino de `goals/expand.js` (ligar em `planner.js` atrás de flag, ou marcar como morto). Não apagar.
 - [ ] F0.5 Confirmar whitelist (`white-list=true`, `enforce-whitelist=true`) para offline-mode.
 
@@ -177,7 +177,7 @@ Assumidas (padrão, a confirmar com o dono):
 
 Já decididas no repositório: alvo Paper 1.21.11, offline-mode só com whitelist, conta secundária.
 
-A confirmar: dificuldade (easy ou normal); se `!` é obrigatório; se `operator` pode parar ordem de outro jogador.
+A confirmar: se `!` é obrigatório; se `operator` pode parar ordem de outro jogador.
 
 ## Perguntas ao dono
 
@@ -188,7 +188,6 @@ A confirmar: dificuldade (easy ou normal); se `!` é obrigatório; se `operator`
 5. Operadores podem parar a ordem de outro jogador?
 6. Comandos sem "!" também valem, ou só com "!" e o nome do bot?
 7. Madeira inclui troncos de nether (`crimson_stem`, `warped_stem`)?
-8. Dificuldade alvo do uso real: easy ou normal?
 
 ## Ordem de execução e paralelismo
 

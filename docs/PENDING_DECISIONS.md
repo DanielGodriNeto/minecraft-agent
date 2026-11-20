@@ -1,7 +1,7 @@
 # Pendências para o dono (atualizado durante o trabalho autônomo)
 
-- Dificuldade alvo do uso real: easy (usado agora) ou normal? Muda a avaliação da Fase 3.
-- Fase 2c: ligar parseChat/auth/expand em bot.js e planner.js (feito só depois que a baseline terminar; o eval usa esse código).
+- Resolvido (20/11/2026): dificuldade alvo = normal (decisão do dono, F0.1).
+- Fase 2c: parseChat/auth ligados em bot.js atrás de `CHAT_V2=1` (F0.3, commits `4771287` e `ba6436d`). `expand.js` ainda não ligado (F0.4 aberto).
 - Offline-mode exige whitelist no servidor (white-list=true, enforce-whitelist=true); confirmar que você aceita.
-- Comando "!get diamond 1e20" em commands.js:12 é ilimitado (só dono); limitar a um teto?
+- Resolvido (F0.2, commit `d918690`): `!get` tem teto `MAX_COUNT = 2304` em `commands.js`. Pendente: `bot.js` não responde ao recusar o teto.
 - Nenhum push foi feito; todos os commits são locais.

@@ -11,7 +11,8 @@ Padrões assumidos e perguntas em aberto ficam marcados abaixo; confirmar com o 
 - Testes A/B noturnos. O último: `veinScan=true` reduziu ~156 s até o 1º diamante (p=0,000).
 - ML (Fases 3 e 4 do `PLAN.md`) NÃO iniciado. `agent/` tem só `requirements.txt` e um `.venv` com torch, gymnasium e numpy.
 - Não existe nenhum checkpoint (`.pt`/`.onnx`) em lugar nenhum.
-- Pendências em `docs/PENDING_DECISIONS.md`: dificuldade alvo; ligar parseChat, auth e expand no `bot.js` e no `planner.js`; limitar `!get diamond` a 1e20.
+- Pendências em `docs/PENDING_DECISIONS.md`: ligar expand no `planner.js` (F0.4); confirmar whitelist (F0.5).
+- Fase F0 do `docs/ROADMAP.md`: F0.1, F0.2 e F0.3 feitos; F0.4 e F0.5 abertos.
 
 ## Objetivos do usuário
 
@@ -62,7 +63,18 @@ Registrados em 20/11/2026:
 
 ## Decisões tomadas e padrões assumidos
 
-Todos os itens abaixo são padrões assumidos. Confirmar com o usuário.
+Decisões do dono:
+- 20/11/2026: dificuldade alvo = normal (F0.1).
+
+Fatos de código (F0):
+- `!get` tem teto `MAX_COUNT = 2304` em `bot/commands.js` (F0.2, `d918690`). A mesma constante existe em `bot/chat/parse.js` e pode divergir. Pendente: `bot.js` não responde quando o teto recusa.
+- `CHAT_V2=1` liga `parseChat` e `createAuth` em `bot/bot.js` (F0.3, `4771287`, `ba6436d`). Desligado por padrão. Pareamento por whisper `pair <código>`; código só no terminal; env `CHAT_AUTH=pairing` e `CHAT_OWNER_STORE` (`logs/owner.json`, no gitignore). UUID v3 derivado de conta offline é recusado, salvo `ALLOW_OFFLINE_OWNER=1`. `npm test` com 364 passando. Não testado em servidor real.
+- Pendências baixas de F0.3: qualquer jogador pode travar o pareamento por 15 min após 5 erros; código expira em 10 min e não é regenerado; testes `chat_auth`/`chat_parse` fora do script `npm test`; ordens que não são de diamante respondem "só posso pegar diamante" no modo `CHAT_V2`. Próximo passo: teste de fumaça ao vivo com `CHAT_V2=1`, sem eval rodando.
+
+Histórico do git:
+- O histórico foi reescrito uma vez para remover um trailer `Co-Authored-By`. Backup local: branch `backup/pre-reword`.
+
+Padrões assumidos (confirmar com o usuário):
 - Bot com comandos antes da IA (padrão assumido, confirmar com o usuário).
 - "madeira" = qualquer tronco (padrão assumido, confirmar com o usuário).
 - Ordens simultâneas em fila FIFO (padrão assumido, confirmar com o usuário).
@@ -92,3 +104,4 @@ Todos os itens abaixo são padrões assumidos. Confirmar com o usuário.
 ## Histórico de sessões
 
 - 20/11/2026: sessão de organização. Criados `docs/MEMORY.md` e a seção "Como trabalhar neste projeto" no `CLAUDE.md`. Registrados os objetivos do usuário e a pesquisa sobre servidor leve, Horizon, chat e itens. Nenhum código do bot foi alterado.
+- 20/11/2026: registrados F0.1 (dificuldade normal), F0.2 (`d918690`) e F0.3 (`4771287`, `ba6436d`) em ROADMAP, MEMORY e PENDING_DECISIONS.

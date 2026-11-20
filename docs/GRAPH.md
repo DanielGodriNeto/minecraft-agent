@@ -13,7 +13,7 @@ Mapa de navegacao do bot: quem chama quem, por onde passa um comando do chat, co
 ## (b) Grafo gerado
 
 <!-- AUTO-GRAPH:START -->
-Gerado por `node scripts/update-graph.js` (70 arquivos .js, 83 dependencias internas). Nao edite este bloco: ele e sobrescrito.
+Gerado por `node scripts/update-graph.js` (71 arquivos .js, 87 dependencias internas). Nao edite este bloco: ele e sobrescrito.
 
 ### Dependencias entre modulos
 
@@ -75,6 +75,7 @@ graph LR
   subgraph G_tests["tests"]
     N_tests_agent_test_js["agent.test.js"]
     N_tests_chat_auth_test_js["chat_auth.test.js"]
+    N_tests_chat_dispatch_test_js["chat_dispatch.test.js"]
     N_tests_chat_parse_test_js["chat_parse.test.js"]
     N_tests_combat_test_js["combat.test.js"]
     N_tests_commands_test_js["commands.test.js"]
@@ -123,6 +124,8 @@ graph LR
   N_bot_agent_js --> N_bot_telemetry_js
   N_bot_bench_js --> N_bot_eval_js
   N_bot_bot_js --> N_bot_agent_js
+  N_bot_bot_js --> N_bot_chat_auth_js
+  N_bot_bot_js --> N_bot_chat_parse_js
   N_bot_bot_js --> N_bot_commands_js
   N_bot_bot_js --> N_bot_physicsfix_js
   N_bot_bot_js --> N_bot_skills_js
@@ -143,6 +146,8 @@ graph LR
   N_tests_agent_test_js --> N_bot_agent_js
   N_tests_agent_test_js --> N_bot_planner_js
   N_tests_chat_auth_test_js --> N_bot_chat_auth_js
+  N_tests_chat_dispatch_test_js --> N_bot_bot_js
+  N_tests_chat_dispatch_test_js --> N_bot_chat_auth_js
   N_tests_chat_parse_test_js --> N_bot_chat_parse_js
   N_tests_combat_test_js --> N_bot_agent_js
   N_tests_combat_test_js --> N_bot_planner_js
@@ -208,10 +213,10 @@ graph LR
 | `analysis/sim/tunnels.js` | Offline tunnel model on the real world's diamonds (no server). Parallel 1x2 tunnels along x at height y (cells | - | 28 |
 | `bot/agent.js` | Loop do objetivo (runObjective): observa, pede acao ao planner, executa skill, recupera falhas | afterSkill, chargeLinger, createStuckTracker, effectiveSurface, escalate, finish, forceEscape, handleDeath (+16) | 620 |
 | `bot/bench.js` | Benchmark de contagem de bots (logs/bench.jsonl) | cpuPercent, evaluate, median, parseCounts, parseTps, recommend | 123 |
-| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | createBot | 81 |
-| `bot/chat/auth.js` | Pareamento do dono por whisper e lista de donos (nao ligado ao bot.js) | createAuth | 134 |
+| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | chatV2Auth, createBot, resolveCommand | 142 |
+| `bot/chat/auth.js` | Pareamento do dono por whisper e lista de donos (nao ligado ao bot.js) | createAuth, isOfflineUuid, offlineUuid | 137 |
 | `bot/chat/parse.js` | Parser de chat em linguagem natural e rate limiter (nao ligado ao bot.js) | createRateLimiter, editDistance, parseChat | 121 |
-| `bot/commands.js` | Parser dos comandos do chat do jogo e checagem de dono por UUID | isOwner, parseCommand | 36 |
+| `bot/commands.js` | Parser dos comandos do chat do jogo e checagem de dono por UUID | isOwner, parseCommand | 39 |
 | `bot/eval.js` | Harness A/B: roda bots nos slots e grava logs/eval.jsonl | MAX_BOTS, SLOTS, assertSpawnSet, assignArms, chunk, clearStandCommand, distribute, giftOf (+17) | 385 |
 | `bot/gift.js` | Presentes e equipamento iniciais para o harness de avaliacao (PRESETS) | PRESETS, equipGift, giveCommands, wornPoints | 47 |
 | `bot/goals/expand.js` | Expande metas de goals.json (usado por chat/parse.js) | ExpandError, expand | 158 |
@@ -231,9 +236,10 @@ graph LR
 | `tests/agent.test.js` | - | - | 614 |
 | `tests/bench.test.js` | - | - | 54 |
 | `tests/chat_auth.test.js` | - | - | 200 |
+| `tests/chat_dispatch.test.js` | - | - | 49 |
 | `tests/chat_parse.test.js` | - | - | 123 |
 | `tests/combat.test.js` | Observational live test (needs the flat-world dev server): can the existing shelter/fight skills handle an adj | - | 332 |
-| `tests/commands.test.js` | - | - | 42 |
+| `tests/commands.test.js` | - | - | 51 |
 | `tests/enchants.test.js` | - | - | 23 |
 | `tests/eval.test.js` | - | - | 332 |
 | `tests/gift.test.js` | - | - | 49 |
