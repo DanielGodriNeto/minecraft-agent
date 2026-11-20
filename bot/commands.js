@@ -1,6 +1,7 @@
 const ITEMS = new Set(['diamond']) // v1 objective
 const INT = /^-?\d+$/
 const POS_INT = /^[1-9]\d*$/
+const MAX_COUNT = 2304
 
 function parseCommand(message) {
   const [head, ...args] = message.trim().split(/\s+/)
@@ -9,7 +10,9 @@ function parseCommand(message) {
       const [item, n] = args
       if (args.length !== 2 || !ITEMS.has(item)) return null
       if (n === 'max') return { cmd: 'get', item, count: 'max' }
-      return POS_INT.test(n) ? { cmd: 'get', item, count: Number(n) } : null
+      if (!POS_INT.test(n)) return null
+      const count = Number(n)
+      return count <= MAX_COUNT ? { cmd: 'get', item, count } : null
     }
     case '!store': {
       if (args.length === 0) return { cmd: 'store' }

@@ -18,6 +18,15 @@ test('test_command_parse', () => {
   }
 })
 
+test('test_get_count_cap', () => {
+  assert.deepStrictEqual(parseCommand('!get diamond 2304'), { cmd: 'get', item: 'diamond', count: 2304 })
+  assert.deepStrictEqual(parseCommand('!get diamond max'), { cmd: 'get', item: 'diamond', count: 'max' })
+  for (const bad of ['!get diamond 2305', '!get diamond 99999', '!get diamond 999999999999999999999',
+    '!get diamond 1e20', '!get diamond 100000000000000000000000']) {
+    assert.strictEqual(parseCommand(bad), null, bad)
+  }
+})
+
 const OFFLINE_OWNER_UUID = '9e6c5a8b-6c53-3c5e-9a2a-1e4c7f0b2d11' // v3 = offline-mode
 const ONLINE_OWNER_UUID = '069a79f4-44e9-4726-a5be-fca90e38aaf5' // v4 = Mojang-authenticated
 
