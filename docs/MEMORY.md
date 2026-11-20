@@ -115,3 +115,6 @@ Padrões assumidos (confirmar com o usuário):
 - 20/11/2026: sessão de organização. Criados `docs/MEMORY.md` e a seção "Como trabalhar neste projeto" no `CLAUDE.md`. Registrados os objetivos do usuário e a pesquisa sobre servidor leve, Horizon, chat e itens. Nenhum código do bot foi alterado.
 - 20/11/2026: registrados F0.1 (dificuldade normal), F0.2 (`d918690`) e F0.3 (`4771287`, `ba6436d`) em ROADMAP, MEMORY e PENDING_DECISIONS.
 - 20/11/2026: F2 parcial. Feitos aliases e objetivos (`6a1a45b`, `7dcb224`): madeira, pedra, ferro, lingote, diamante, com ferramenta mínima. O planejador ainda só executa diamante. Próximo: F2.6, generalizar o objetivo do planner atrás de um param, com A/B e baseline de diamante 71/100 idêntico.
+
+## Pendente (2026-11-20)
+- Teste de viabilidade do horizon-rust para triagem rapida de evals: (1) Mineflayer conecta? (2) geracao de diamante igual ao vanilla? (3) poucos slots iguais ao Paper? Rodar so depois do A/B noToolFix (nada de java em paralelo). Paper continua baseline; todo vencedor e confirmado no Paper. Ver docs/research/horizon-server.md.
