@@ -13,7 +13,7 @@ Mapa de navegacao do bot: quem chama quem, por onde passa um comando do chat, co
 ## (b) Grafo gerado
 
 <!-- AUTO-GRAPH:START -->
-Gerado por `node scripts/update-graph.js` (74 arquivos .js, 92 dependencias internas). Nao edite este bloco: ele e sobrescrito.
+Gerado por `node scripts/update-graph.js` (76 arquivos .js, 98 dependencias internas). Nao edite este bloco: ele e sobrescrito.
 
 ### Dependencias entre modulos
 
@@ -48,6 +48,7 @@ graph LR
     N_bot_commands_js["commands.js"]
     N_bot_eval_js["eval.js"]
     N_bot_gift_js["gift.js"]
+    N_bot_items_js["items.js"]
     N_bot_longrun_js["longrun.js"]
     N_bot_metrics_js["metrics.js"]
     N_bot_physicsfix_js["physicsfix.js"]
@@ -86,6 +87,7 @@ graph LR
     N_tests_gift_test_js["gift.test.js"]
     N_tests_goals_expand_test_js["goals_expand.test.js"]
     N_tests_harness_js["harness.js"]
+    N_tests_items_chat_test_js["items_chat.test.js"]
     N_tests_longrun_test_js["longrun.test.js"]
     N_tests_metrics_test_js["metrics.test.js"]
     N_tests_physics_test_js["physics.test.js"]
@@ -130,6 +132,7 @@ graph LR
   N_bot_bot_js --> N_bot_chat_auth_js
   N_bot_bot_js --> N_bot_chat_parse_js
   N_bot_bot_js --> N_bot_commands_js
+  N_bot_bot_js --> N_bot_items_js
   N_bot_bot_js --> N_bot_physicsfix_js
   N_bot_bot_js --> N_bot_skills_js
   N_bot_chat_parse_js --> N_bot_chat_normalize_js
@@ -145,6 +148,8 @@ graph LR
   N_bot_eval_js --> N_bot_worker_js
   N_bot_gift_js --> N_bot_longrun_js
   N_bot_goals_expand_js --> N_bot_goals_goals_json
+  N_bot_items_js --> N_bot_goals_goals_json
+  N_bot_items_js --> N_bot_planner_js
   N_bot_skills_js --> N_bot_telemetry_js
   N_bot_telemetry_js --> N_bot_physicsfix_js
   N_bot_worker_js --> N_bot_eval_js
@@ -167,6 +172,9 @@ graph LR
   N_tests_gift_test_js --> N_bot_gift_js
   N_tests_goals_expand_test_js --> N_bot_goals_expand_js
   N_tests_goals_expand_test_js --> N_bot_goals_goals_json
+  N_tests_items_chat_test_js --> N_bot_chat_parse_js
+  N_tests_items_chat_test_js --> N_bot_items_js
+  N_tests_items_chat_test_js --> N_bot_planner_js
   N_tests_longrun_test_js --> N_bot_agent_js
   N_tests_longrun_test_js --> N_bot_longrun_js
   N_tests_longrun_test_js --> N_bot_metrics_js
@@ -221,7 +229,7 @@ graph LR
 | `analysis/sim/tunnels.js` | Offline tunnel model on the real world's diamonds (no server). Parallel 1x2 tunnels along x at height y (cells | - | 28 |
 | `bot/agent.js` | Loop do objetivo (runObjective): observa, pede acao ao planner, executa skill, recupera falhas | afterSkill, chargeLinger, createStuckTracker, effectiveSurface, escalate, finish, forceEscape, handleDeath (+16) | 620 |
 | `bot/bench.js` | Benchmark de contagem de bots (logs/bench.jsonl) | cpuPercent, evaluate, median, parseCounts, parseTps, recommend | 123 |
-| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | chatV2Auth, createBot, resolveCommand | 147 |
+| `bot/bot.js` | Entrada do bot: liga o mineflayer e despacha comandos do dono | chatV2Auth, createBot, resolveCommand | 156 |
 | `bot/chat/auth.js` | Pareamento do dono por whisper e lista de donos (nao ligado ao bot.js) | createAuth, isOfflineUuid, offlineUuid | 137 |
 | `bot/chat/normalize.js` | Lowercase and strip accents (NFD, drop combining marks). | normalize | 4 |
 | `bot/chat/parse.js` | Parser de chat em linguagem natural e rate limiter (nao ligado ao bot.js) | createRateLimiter, editDistance, parseChat | 136 |
@@ -229,6 +237,7 @@ graph LR
 | `bot/eval.js` | Harness A/B: roda bots nos slots e grava logs/eval.jsonl | MAX_BOTS, SLOTS, assertSpawnSet, assignArms, chunk, clearStandCommand, distribute, giftOf (+17) | 385 |
 | `bot/gift.js` | Presentes e equipamento iniciais para o harness de avaliacao (PRESETS) | PRESETS, equipGift, giveCommands, wornPoints | 47 |
 | `bot/goals/expand.js` | Expande metas de goals.json (usado por chat/parse.js) | ExpandError, expand | 158 |
+| `bot/items.js` | Chat items (F2): the goals the owner may ask for by chat, with the minimum tool each needs. | CHAT_ITEMS, canRun, isChatItem, itemGoal | 21 |
 | `bot/longrun.js` | Estado de execucao longa: travamentos, mortes, armadura e snapshot de equipamento | DEATH_LIMIT, DEATH_WINDOW_MIN, GEAR_INTERVAL_MIN, HOP_BLOCKS, MAX_ESCALATIONS, PROGRESS_MOVE, SURFACE_BLOCKS, armorPoints (+6) | 82 |
 | `bot/metrics.js` | Sumario estatistico (summarize, bootstrapCI, mulberry32) | bootstrapCI, isInvalid, mulberry32, summarize | 53 |
 | `bot/physicsfix.js` | Correcoes de fisica/hitbox e patch de encantos do mineflayer | keepHitboxOutOfBlocks, normalizeEnchants, nudgeOffEdges, patchItemEnchants | 45 |
@@ -256,6 +265,7 @@ graph LR
 | `tests/gift.test.js` | - | - | 49 |
 | `tests/goals_expand.test.js` | - | - | 149 |
 | `tests/harness.js` | Live-server test harness. Needs the dev server on 127.0.0.1:25565 with Owner opped (server/ops.json). | CENTER, connect | 95 |
+| `tests/items_chat.test.js` | - | - | 58 |
 | `tests/longrun.test.js` | - | - | 249 |
 | `tests/metrics.test.js` | - | - | 42 |
 | `tests/phase0_gate.test.js` | Run from bot/ (npm run gate). Requires server running on 127.0.0.1:25565. | - | 64 |

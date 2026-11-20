@@ -77,11 +77,12 @@ Riscos: fuzzy match pode disparar ordem por engano (limitar a distância por tam
 
 Objetivo: cada item pedido por chat mapeia para uma fonte que o planejador já sabe minerar ou coletar.
 
-- [ ] F2.1 Madeira = qualquer tronco das espécies listadas. Decidir se entram `crimson_stem` e `warped_stem` (padrão: 9 espécies de `planner.js`). Evitar `stripped_*`, `*_wood`, `*_planks`.
-- [ ] F2.2 Pedra: alias "pedra" para `cobblestone` (fonte `stone` em `planner.js`, `find: dig`).
-- [ ] F2.3 Ferro: "colete ferro" = `raw_iron` (padrão). "lingote" = `iron_ingot` (smelt). Pré-requisito: `stone_pickaxe`.
-- [ ] F2.4 Diamante: `diamond_ore` e `deepslate_diamond_ore` já existem. Pré-requisito: `iron_pickaxe`. Lava já é checada por `nearLava`.
-- [ ] F2.5 Confirmar em `planner.js` que `SOURCES` cobre log, cobblestone, raw_iron e diamond, e que o planejador aceita objetivo genérico "log".
+- [x] F2.1 Madeira = qualquer tronco das 9 espécies overworld de `planner.js` (`*_log`). `crimson_stem`/`warped_stem` ficam de fora. Sem `stripped_*`, `*_wood`, `*_planks`. Feito em `6a1a45b`.
+- [x] F2.2 Pedra: alias "pedra" para `cobblestone` em `goals.json`. Ferramenta mínima: `wooden_pickaxe`. Feito em `6a1a45b`.
+- [x] F2.3 Ferro: "ferro" = `raw_iron` (padrão), ferramenta mínima `stone_pickaxe`. "lingote" = `iron_ingot`, alias no `goals.json`. Feito em `6a1a45b`/`7dcb224`.
+- [x] F2.4 Diamante: `diamond_ore` e `deepslate_diamond_ore`. Ferramenta mínima: `iron_pickaxe`. Lava já é checada por `nearLava`. Feito em `6a1a45b`/`7dcb224`.
+- [ ] F2.5 Parcial. Feito: `itemGoal(item,count)` em `bot/items.js` (blocos, toolMin, smelt) e resposta "entendi X (precisa de T), mas por enquanto só consigo diamante". Falta: o planejador só executa diamante. `nextAction` termina em `gather(s,'diamond')`; `wantsReturn`, `returnTrip` e `objectiveDone` contam só diamantes (`s.deposited`); `iron_ingot` precisa de objetivo de fundir; `goals/expand.js` não está ligado; Fortune/Silk Touch e lava perto de minério não tratados.
+- [ ] F2.6 generalizar objetivo do planner (A/B). Tornar o item-objetivo um parâmetro separado, atrás de um param, com o baseline de diamante (71/100 no gate) idêntico. Depois ligar `get` para os novos itens. Gate de eval obrigatório.
 
 Arquivos: `bot/goals/goals.json`, `bot/planner.js` (SOURCES, GROUPS), `bot/chat/parse.js` (aliases), `tests/planner.test.js`.
 Aceite: no teste unitário, cada item do chat gera um objetivo válido com a ferramenta mínima correta. No teste live (depois, fora de eval), "colete madeira 10" termina com 10 troncos.
