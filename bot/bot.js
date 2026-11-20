@@ -4,7 +4,7 @@ const mineflayer = require('mineflayer')
 const { pathfinder } = require('mineflayer-pathfinder')
 const { parseCommand, isOwner } = require('./commands.js')
 const { parseChat, createRateLimiter } = require('./chat/parse.js')
-const { createAuth } = require('./chat/auth.js')
+const { createAuth, isOfflineUuid } = require('./chat/auth.js')
 const { trackRecipeBook, runSkill, skillMovements } = require('./skills.js')
 const { runObjective, stopObjective } = require('./agent.js')
 const { keepHitboxOutOfBlocks, patchItemEnchants } = require('./physicsfix.js')
@@ -76,6 +76,10 @@ function resolveCommand({ v2, username, message, player, botName, legacyAuth, au
 }
 
 function chatV2Auth(bot) {
+  if (isOfflineUuid(process.env.OWNER_UUID) && process.env.ALLOW_OFFLINE_OWNER !== '1') {
+    console.error('CHAT_V2 refused: OWNER_UUID is offline-derived (v3), so anyone can join with the owner name. Use a whitelist and set ALLOW_OFFLINE_OWNER=1 to override. Falling back to legacy chat.')
+    return null
+  }
   const mode = process.env.CHAT_AUTH === 'pairing' ? 'pairing' : 'online'
   // online mode without OWNER_UUID would fall back to name matching; refuse that (no owner at all).
   const owner = process.env.OWNER_UUID ? { name: process.env.OWNER || 'Owner', uuid: process.env.OWNER_UUID } : null
@@ -86,6 +90,7 @@ function chatV2Auth(bot) {
   bot.on('playerLeft', p => auth.onPlayerLeft(p.username, p.uuid))
   bot.once('spawn', () => {
     for (const p of Object.values(bot.players)) auth.onPlayerJoined(p.username, p.uuid)
+    auth.warnings.forEach(w => console.error(`WARNING: ${w}`))
     const pairing = auth.startPairingIfNeeded()
     if (pairing) console.log(`Pairing code (whisper "pair <code>" to the bot): ${pairing.code}`) // terminal only
   })
@@ -94,6 +99,7 @@ function chatV2Auth(bot) {
 
 function wireChatV2(bot) {
   const v2auth = chatV2Auth(bot)
+  if (!v2auth) return false
   const limiter = createRateLimiter()
   const onMessage = (username, message, isWhisper) => {
     if (!bot.entity || username === bot.username) return
@@ -108,6 +114,7 @@ function wireChatV2(bot) {
   }
   bot.on('chat', (u, m) => onMessage(u, m, false))
   bot.on('whisper', (u, m) => onMessage(u, m, true))
+  return true
 }
 
 function createBot(opts = {}, auth = authFromEnv()) {
@@ -119,8 +126,7 @@ function createBot(opts = {}, auth = authFromEnv()) {
   bot.loadPlugin(pathfinder)
   bot.once('spawn', () => bot.pathfinder.setMovements(skillMovements(bot)))
   bot.on('error', console.error)
-  if (process.env.CHAT_V2 === '1') wireChatV2(bot)
-  else bot.on('chat', (username, message) => {
+  if (!(process.env.CHAT_V2 === '1' && wireChatV2(bot))) bot.on('chat', (username, message) => {
     const owner = bot.players[username]
     if (!bot.entity || !isOwner(owner, auth)) return
     const command = parseCommand(message)
@@ -129,7 +135,7 @@ function createBot(opts = {}, auth = authFromEnv()) {
   return bot
 }
 
-module.exports = { createBot, resolveCommand }
+module.exports = { createBot, resolveCommand, chatV2Auth }
 if (require.main === module) {
   const bot = createBot()
   bot.on('kicked', console.error)

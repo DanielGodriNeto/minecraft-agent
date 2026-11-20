@@ -52,6 +52,9 @@ function offlineUuid(name) {
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`
 }
 
+// v3 UUIDs are name-derived (offline mode): anyone joining with the owner's name gets the same uuid.
+const isOfflineUuid = uuid => typeof uuid === 'string' && uuid[14] === '3'
+
 function createAuth({ mode, owner, storePath, now = Date.now, random = crypto.randomInt, log = () => {} }) {
   let stored = mode === 'pairing' ? loadOwner(storePath) : null
   let pending = null // { code, expiresAt }
@@ -131,4 +134,4 @@ function createAuth({ mode, owner, storePath, now = Date.now, random = crypto.ra
   return { startPairingIfNeeded, handleWhisper, isOwner, onPlayerJoined, onPlayerLeft, warnings }
 }
 
-module.exports = { createAuth }
+module.exports = { createAuth, offlineUuid, isOfflineUuid }

@@ -26,3 +26,24 @@ test('flag on: natural chat by uuid, ! fallback, strangers ignored, spoofed uuid
   assert.equal(r('DiamondBot pare', { username: 'Bob', player: { username: 'Bob', uuid: UUID + '1' } }), null)
   assert.equal(r('hello there'), null)
 })
+
+test('chatV2Auth refuses offline-derived (v3) owner uuid unless ALLOW_OFFLINE_OWNER=1', () => {
+  const { chatV2Auth } = require('../bot/bot.js')
+  const { offlineUuid } = require('../bot/chat/auth.js')
+  const bot = { on() {}, once() {} }
+  const saved = { u: process.env.OWNER_UUID, a: process.env.ALLOW_OFFLINE_OWNER, s: process.env.CHAT_OWNER_STORE, e: console.error }
+  console.error = () => {}
+  try {
+    process.env.OWNER_UUID = offlineUuid('Owner')
+    delete process.env.ALLOW_OFFLINE_OWNER
+    assert.strictEqual(chatV2Auth(bot), null)
+    process.env.ALLOW_OFFLINE_OWNER = '1'
+    assert.ok(chatV2Auth(bot))
+    delete process.env.ALLOW_OFFLINE_OWNER
+    process.env.OWNER_UUID = UUID
+    assert.ok(chatV2Auth(bot))
+  } finally {
+    console.error = saved.e
+    for (const [k, v] of [['OWNER_UUID', saved.u], ['ALLOW_OFFLINE_OWNER', saved.a]]) v === undefined ? delete process.env[k] : (process.env[k] = v)
+  }
+})
