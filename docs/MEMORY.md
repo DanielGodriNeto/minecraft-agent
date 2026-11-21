@@ -7,6 +7,7 @@ Padrões assumidos e perguntas em aberto ficam marcados abaixo; confirmar com o 
 
 - Bot Mineflayer que minera diamantes (comando `!get diamond max`). Planejador escrito à mão em `bot/planner.js` e `bot/skills.js`.
 - Servidor Paper 1.21.11.
+- Testes: `npm test` = 489 verdes em 21/11/2026 (HEAD 89257d5). Os números 364 e 467 citados abaixo são de datas anteriores.
 - Resultados: gate 71/100 (IC 62–80%, ~5,5 diamantes/h); dev 77/100; 424 diamantes depositados.
 - Testes A/B noturnos. O último: `veinScan=true` reduziu ~156 s até o 1º diamante (p=0,000).
 - ML (Fases 3 e 4 do `PLAN.md`) NÃO iniciado. `agent/` tem só `requirements.txt` e um `.venv` com torch, gymnasium e numpy.
@@ -57,6 +58,7 @@ Registrados em 20/11/2026:
 
 **Itens do jogo**
 - "madeira" = 11 tipos de tronco: oak, spruce, birch, jungle, acacia, dark_oak, mangrove, cherry, pale_oak, crimson_stem, warped_stem. Usar o nome exato; evitar `stripped_*`, `*_wood` e `*_planks`.
+- Contradição aberta (21/11/2026): a lista acima tem 11 troncos, mas o código tem 9; o ROADMAP (F2.1) registra 9. Verificar antes de usar a lista.
 - "diamante" = `diamond_ore` e `deepslate_diamond_ore`. Exige picareta de ferro e y ≤ 15 (melhor -58).
 - "ferro" é ambíguo: `raw_iron` (minério) vs `iron_ingot` (lingote).
 - Cuidado com lava, Silk Touch e Fortune.
@@ -90,6 +92,7 @@ Padrões assumidos (confirmar com o usuário):
 - Servidor alvo local ou de amigos até haver permissão (padrão assumido, confirmar com o usuário).
 - Servidor dos bots idealmente em máquina separada do PC (padrão assumido, confirmar com o usuário).
 - Commits sem atribuição de IA, por regra original do CLAUDE.md (confirmar com o usuário).
+- Rotinas agendadas (21/11/2026): qualquer alteração não commitada em arquivos é tratada como do usuário; a rotina prefere não avançar a sobrepor. Sem `docs/NOTIFY.md`, o aviso fica registrado aqui e o PushNotification da rotina é o canal (confirmar com o usuário).
 
 ## Perguntas em aberto
 
@@ -100,6 +103,10 @@ Padrões assumidos (confirmar com o usuário):
 5. A máquina dos bots será separada do PC?
 6. O que é exatamente o "Horizon" do usuário? É o `horizon-turbo`?
 7. De onde veio a notícia do "-100 MB"?
+8. (21/11/2026) O que fazer com o trabalho não commitado de F3/F4/F1 em `bot/chat`? Commitar (e então ligar `bot.js`/`commands.js`, incluir os 3 testes no script `test` e rodar a atualização do grafo) ou descartar/ajustar?
+9. (21/11/2026) Autorizar a rotina a rodar o gate de eval/`test:live` para F2.5/F2.6 (generalizar o objetivo do planner)?
+10. (21/11/2026) Confirmar o padrão F3.5: operador pode `!pare`; jogador só as próprias ordens.
+Aviso pendente: `docs/NOTIFY.md` não existe. Até existir, os avisos da rotina ficam registrados aqui e o PushNotification é o canal.
 
 ## Onde estão as coisas
 
@@ -108,13 +115,14 @@ Padrões assumidos (confirmar com o usuário):
 - `C:\Users\Mancato\minecraft-agent` é uma cópia antiga, só com `PLAN.md`.
 - `mc-perf` e `horizon-turbo` são projetos separados.
 - O histórico de sessões do Claude Code provavelmente está em `C:\Users\Mancato\.claude\projects`. Pasta protegida, não lida.
-- Ainda não existem `docs/ROADMAP.md` nem `docs/GRAPH.md`.
+- `docs/ROADMAP.md` e `docs/GRAPH.md` existem (verificado em 21/11/2026).
 
 ## Histórico de sessões
 
 - 20/11/2026: sessão de organização. Criados `docs/MEMORY.md` e a seção "Como trabalhar neste projeto" no `CLAUDE.md`. Registrados os objetivos do usuário e a pesquisa sobre servidor leve, Horizon, chat e itens. Nenhum código do bot foi alterado.
 - 20/11/2026: registrados F0.1 (dificuldade normal), F0.2 (`d918690`) e F0.3 (`4771287`, `ba6436d`) em ROADMAP, MEMORY e PENDING_DECISIONS.
 - 20/11/2026: F2 parcial. Feitos aliases e objetivos (`6a1a45b`, `7dcb224`): madeira, pedra, ferro, lingote, diamante, com ferramenta mínima. O planejador ainda só executa diamante. Próximo: F2.6, generalizar o objetivo do planner atrás de um param, com A/B e baseline de diamante 71/100 idêntico.
+- 21/11/2026: rotina agendada (orquestrador). Nenhum commit de código foi feito. Motivos: (a) o working tree tem alterações NÃO commitadas que implementam parcialmente F3/F4 e pendências de F1: `bot/chat/auth.js`, `bot/chat/parse.js`, `tests/chat_auth.test.js`, `tests/chat_parse.test.js` e `.gitignore` modificados; novos `bot/chat/allowlist.js`, `bot/chat/pairing_guard.js`, `bot/chat/queue.js`, `allowlist.example.json`, `tests/chat_allowlist.test.js`, `tests/chat_pairing_guard.test.js` e `tests/queue.test.js`. A rotina não toca nesses arquivos por regra do usuário, e F3/F4 dependem deles. (b) `tests/items_chat.test.js` (F2, 16 testes) já estava commitado em `7dcb224`; nada a criar. (c) F2.5/F2.6 mexem em `bot/planner.js` e exigem gate de eval (baseline diamante 71/100) com servidor, o que a rotina não roda sozinha. HEAD no momento: 89257d5 (pai 4af07cc). Observações: `tests/items_chat.test.js` importa `bot/chat/parse.js`, que tem alteração não commitada. Os 3 testes novos do usuário (`queue`, `chat_allowlist`, `chat_pairing_guard`; 33 testes passando à parte) NÃO estão no script `test` do `package.json`, então não entram no `npm test`. A mensagem "entendi X (precisa de T), mas por enquanto só consigo diamante" citada no ROADMAP (F2.5) não existe no código (divergência ROADMAP/código). `itemGoal` não valida contagem: a validação fica em `parse.js` (<1 ou não inteiro → null; >2304 → OVERCAP). Faltam em `items_chat`: `diamond_ore`/`deepslate_diamond_ore` literais e contagens 0, negativa e com 21 dígitos. `pairing_guard.js` duplica a lógica de pareamento que `auth.js` já tem. `docs/GRAPH.md` não deve ser regenerado enquanto os módulos não commitados existirem (poluiria o grafo). `docs/.wtest` e `.wtest` na raiz são arquivos vazios de teste de escrita, não versionados; a rotina não consegue apagá-los (o usuário pode apagar à mão). As alterações do usuário em `docs/night-log.md` (CRLF) e `docs/night-queue.md` foram mantidas intactas.
 
 ## Pendente (2026-11-20)
 - Teste de viabilidade do horizon-rust para triagem rapida de evals: (1) Mineflayer conecta? (2) geracao de diamante igual ao vanilla? (3) poucos slots iguais ao Paper? Rodar so depois do A/B noToolFix (nada de java em paralelo). Paper continua baseline; todo vencedor e confirmado no Paper. Ver docs/research/horizon-server.md.
