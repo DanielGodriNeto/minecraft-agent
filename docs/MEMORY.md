@@ -118,3 +118,10 @@ Padrões assumidos (confirmar com o usuário):
 
 ## Pendente (2026-11-20)
 - Teste de viabilidade do horizon-rust para triagem rapida de evals: (1) Mineflayer conecta? (2) geracao de diamante igual ao vanilla? (3) poucos slots iguais ao Paper? Rodar so depois do A/B noToolFix (nada de java em paralelo). Paper continua baseline; todo vencedor e confirmado no Paper. Ver docs/research/horizon-server.md.
+
+## A/B noToolFix dev 100-123 (21/11/2026)
+- Arm B: `ARM=noToolFix=1 node eval.js 100 123 12 60 1` (commit 3a4a1d3). Arm A: commit 3a4a1d3, sem arm. Pares: 23 slots (111 sem A).
+- Sucesso (depositou >0): A 17/23 (74%), B 16/23 (70%). Discordantes: 4 só A, 3 só B.
+- Mortes: A 17 (13 slots), B 37 (18 slots). Stuck: A 8, B 5. Diamantes/h: A 6.4, B 4.3. Depositados: A 126, B 76.
+- Só slots com B >30 min (18 pares): sucesso A 78%, B 89%. Mortes A 14, B 32. Diamantes/h A 7.4, B 4.8.
+- Veredito: sem ganho claro em sucesso. Mais mortes e menos diamantes/h no B. Não é conclusivo: 23 pares só detectam ~25 pts. Não trocar o padrão.
