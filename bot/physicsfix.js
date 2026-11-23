@@ -25,12 +25,22 @@ function normalizeEnchants(data, registry) {
   return (data?.enchantments ?? []).map(e => ({ name: registry.enchantments[e.id]?.name ?? null, lvl: e.level }))
 }
 
+// PHYSFIX_MEMO=1: one private registry per version and process instead of one per bot. The getter only reads
+// registry.enchantments and the registry never leaves this module, so sharing it cannot change behaviour.
+const memo = new Map()
+function registryFor(version) {
+  const make = () => require('prismarine-registry')(version)
+  if (process.env.PHYSFIX_MEMO !== '1') return make()
+  if (!memo.has(version)) memo.set(version, make())
+  return memo.get(version)
+}
+
 function patchItemEnchants() {
   const path = require.resolve('prismarine-item')
   const original = require(path)
   const patched = registryOrVersion => {
     const Item = original(registryOrVersion)
-    const registry = typeof registryOrVersion === 'string' ? require('prismarine-registry')(registryOrVersion) : registryOrVersion
+    const registry = typeof registryOrVersion === 'string' ? registryFor(registryOrVersion) : registryOrVersion
     const getter = Object.getOwnPropertyDescriptor(Item.prototype, 'enchants')
     Object.defineProperty(Item.prototype, 'enchants', {
       ...getter,
