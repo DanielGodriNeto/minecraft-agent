@@ -49,3 +49,9 @@ Dos 192 sem picareta, **189 já tiveram 2+ picaretas** antes (só 3 nunca passar
 - Run `stuck` é fim por stuck detectado; o tempo sem picareta até o fim ficou curto no trace (mediana 0,4 min **[inf]**: o trace termina quando o stuck dispara), então não mede duração da paralisia.
 - Bancada ausente da mochila no trace; `stone` pode incluir pedra não-cobble **[inf]**.
 - Contagem do R15 (470 stuck no E60c) é de outra base (60 min easy); aqui 521 vem de todo o eval.jsonl com >=30 min.
+
+## Ressalva (2026-11-22): os dados são anteriores à correção do craft:no_tool
+
+- Os traces usados são de 2026-10-01 a 2026-10-05 (só 6 de 2026-10-22). O eval.jsonl não tem data por linha.
+- O commit `caf632d` (2026-10-08) já cava o spot da mesa à mão quando não há picareta (`digSpot`/`breakBlock byHand`), que é a causa descrita em `analysis/measure/sparepick.md`. Então o `craft:no_tool` (32% aqui) provavelmente já está corrigido no código atual.
+- Sobra `go_up:not_reached` (28,6%) como alvo do M1. O tamanho real do stuck hoje é desconhecido: falta um baseline de 60 min no código atual.
