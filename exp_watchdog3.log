@@ -28,12 +28,12 @@
 Error: spawn EPERM
     at ChildProcess.spawn (node:internal/child_process:458:11)
     at spawn (node:child_process:813:9)
-    at startServer (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\server.js:68:16)
-    at runBatch (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\eval.js:218:24)
-    at runShare (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\eval.js:274:58)
+    at startServer (~\Documents\Github\minecraft-agent\bot\server.js:68:16)
+    at runBatch (~\Documents\Github\minecraft-agent\bot\eval.js:218:24)
+    at runShare (~\Documents\Github\minecraft-agent\bot\eval.js:274:58)
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
     at async Promise.all (index 0)
-    at async main (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\eval.js:288:17) {
+    at async main (~\Documents\Github\minecraft-agent\bot\eval.js:288:17) {
   errno: -4048,
   code: 'EPERM',
   syscall: 'spawn'

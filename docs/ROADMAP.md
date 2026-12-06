@@ -1,6 +1,6 @@
 # Roadmap: ordens por chat, servidor real, escala e RAM
 
-Status: rascunho de 20/11/2026. Base: master, HEAD `66f4238`. Nada deste plano foi executado ainda.
+Status: rascunho de 20/11/2026. Base: master, HEAD `b95dfd2` (atualizado em 21/11/2026; antes citava `66f4238`). Nada deste plano foi executado ainda.
 Objetivos do dono registrados em `docs/MEMORY.md`. Pendências em `docs/PENDING_DECISIONS.md`.
 
 ## Resumo
@@ -15,7 +15,7 @@ A IA aprendida (PLAN.md, fases 3 e 4) fica por último, quando comandos e servid
 
 ## Estado real do código (contradições com as premissas)
 
-- `bot/bot.js` liga só `commands.js`. `bot/chat/parse.js` (`parseChat`, `createRateLimiter`), `bot/chat/auth.js` (pareamento) e `bot/goals/expand.js` existem e têm testes, mas nenhum arquivo da raiz de `bot/` os chama (verificado por grep).
+- `bot/bot.js` liga `commands.js` (linha 5: `parseCommand`, `isOwner`, `MAX_COUNT`) e, atrás de `CHAT_V2=1` (`wireChatV2`, linha ~143), também `bot/chat/parse.js` (`parseChat`, `createRateLimiter`, linha 6) e `bot/chat/auth.js` (`createAuth`, `isOfflineUuid`, linha 7). Sem `CHAT_V2=1` vale o comportamento legado. `bot/goals/expand.js` continua sem nenhuma ligação (verificado por grep no HEAD).
 - `commands.js` aceita só a sintaxe exata com `!` (`!get diamond N|max`, `!store`, `!status`, `!come`, `!stop`). Não tem limite de taxa nem whisper.
 - O pendente "!get diamond 1e20 é ilimitado" está impreciso: `POS_INT = /^[1-9]\d*$/` rejeita "1e20". O risco real é uma string longa de dígitos (ex.: 21 dígitos), que vira um número enorme. O teto precisa ser aplicado a essa string.
 - `bot.js` trata `kicked` só com `console.error`. Não há reconexão, backoff nem login Microsoft: o bot entra como `DiamondBot` em offline-mode.
@@ -67,6 +67,7 @@ Pendências abertas de F1 (não bloqueiam F1, entram antes de F3/F4):
 - Resposta para ordem natural acima do teto (ex.: "colete diamante 99999"): hoje ignorada sem resposta.
 - DoS no pareamento: trava global de 15 min (F3 deve tratar).
 - Expiração do código de pareamento (10 min, sem regeneração).
+- Há trabalho não commitado do usuário em `bot/chat` (`allowlist.js`, `pairing_guard.js`, `queue.js`, e alterações em `auth.js`/`parse.js`) que cobre partes de F3 e F4. A rotina não mexe nesses arquivos até decisão do dono (pergunta 8 em `docs/MEMORY.md`).
 
 Arquivos: `bot/chat/parse.js`, `bot/chat/normalize.js` (novo), `bot/chat/verbs.json` (novo), `bot/commands.js`, `bot/bot.js`, `tests/chat_parse.test.js`, `tests/commands.test.js`.
 Aceite: 100% dos casos de `tests/chat_commands.test.js` passam; 0 ordens disparadas em 50 frases neutras do tipo "eu colhi madeira ontem".
@@ -81,7 +82,7 @@ Objetivo: cada item pedido por chat mapeia para uma fonte que o planejador já s
 - [x] F2.2 Pedra: alias "pedra" para `cobblestone` em `goals.json`. Ferramenta mínima: `wooden_pickaxe`. Feito em `6a1a45b`.
 - [x] F2.3 Ferro: "ferro" = `raw_iron` (padrão), ferramenta mínima `stone_pickaxe`. "lingote" = `iron_ingot`, alias no `goals.json`. Feito em `6a1a45b`/`7dcb224`.
 - [x] F2.4 Diamante: `diamond_ore` e `deepslate_diamond_ore`. Ferramenta mínima: `iron_pickaxe`. Lava já é checada por `nearLava`. Feito em `6a1a45b`/`7dcb224`.
-- [ ] F2.5 Parcial. Feito: `itemGoal(item,count)` em `bot/items.js` (blocos, toolMin, smelt) e resposta "entendi X (precisa de T), mas por enquanto só consigo diamante". Falta: o planejador só executa diamante. `nextAction` termina em `gather(s,'diamond')`; `wantsReturn`, `returnTrip` e `objectiveDone` contam só diamantes (`s.deposited`); `iron_ingot` precisa de objetivo de fundir; `goals/expand.js` não está ligado; Fortune/Silk Touch e lava perto de minério não tratados.
+- [ ] F2.5 Parcial. Feito: `itemGoal(item,count)` em `bot/items.js` (blocos, toolMin, smelt) . A resposta "entendi X (precisa de T), mas por enquanto só consigo diamante" ainda NÃO existe no código (nem no HEAD nem no working tree); será criada em F2.5. Falta: o planejador só executa diamante. `nextAction` termina em `gather(s,'diamond')`; `wantsReturn`, `returnTrip` e `objectiveDone` contam só diamantes (`s.deposited`); `iron_ingot` precisa de objetivo de fundir; `goals/expand.js` não está ligado; Fortune/Silk Touch e lava perto de minério não tratados.
 - [ ] F2.6 generalizar objetivo do planner (A/B). Tornar o item-objetivo um parâmetro separado, atrás de um param, com o baseline de diamante (71/100 no gate) idêntico. Depois ligar `get` para os novos itens. Gate de eval obrigatório.
 
 Arquivos: `bot/goals/goals.json`, `bot/planner.js` (SOURCES, GROUPS), `bot/chat/parse.js` (aliases), `tests/planner.test.js`.

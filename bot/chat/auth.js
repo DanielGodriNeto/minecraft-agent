@@ -8,6 +8,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
+const { UUID_RE, normUuid } = require('./allowlist.js')
 
 const CODE_TTL_MS = 10 * 60_000
 const LOCK_MS = 15 * 60_000
@@ -134,4 +135,29 @@ function createAuth({ mode, owner, storePath, now = Date.now, random = crypto.ra
   return { startPairingIfNeeded, handleWhisper, isOwner, onPlayerJoined, onPlayerLeft, warnings }
 }
 
-module.exports = { createAuth, offlineUuid, isOfflineUuid }
+// F3.4: uuids v3 (offline-mode) are derived from the name, so any joiner can claim them. They are refused
+// unless the local override holds: ALLOW_OFFLINE_OWNER=1, host 127.0.0.1 and an active allowlist.
+function offlineGuard({ uuid, host, allowlistActive = false, env = process.env } = {}) {
+  const u = normUuid(uuid)
+  if (!u || !UUID_RE.test(u)) return { ok: false, reason: 'uuid inválido' }
+  if (!isOfflineUuid(u)) return { ok: true }
+  if (env.ALLOW_OFFLINE_OWNER === '1' && host === '127.0.0.1' && allowlistActive === true) return { ok: true, overridden: true }
+  return { ok: false, reason: 'uuid offline-mode (v3) derivado do nome: recusado' }
+}
+
+// F3.3: the sender counts only if bot.players has that exact name with the same uuid AND the uuid is in the allowlist.
+// Name alone never counts. decision: 'allow' | 'ignorar' (no reply) | 'recusar' (no reply, log as an attempt).
+function validateSender({ players, username, uuid, allowlist = [], host, env = process.env } = {}) {
+  const u = normUuid(uuid)
+  if (!u || !UUID_RE.test(u) || typeof username !== 'string') return { decision: 'ignorar', reason: 'sem uuid ou nome' }
+  const p = players && Object.prototype.hasOwnProperty.call(players, username) ? players[username] : null
+  if (!p) return { decision: 'ignorar', reason: 'não está em bot.players' }
+  if (normUuid(p.uuid) !== u) return { decision: 'recusar', reason: 'uuid não bate com bot.players (possível spoof)' }
+  const guard = offlineGuard({ uuid: u, host, allowlistActive: allowlist.length > 0, env })
+  if (!guard.ok) return { decision: 'recusar', reason: guard.reason }
+  const entry = allowlist.find(e => e.uuid === u)
+  if (!entry) return { decision: 'ignorar', reason: 'fora da allowlist' }
+  return { decision: 'allow', role: entry.role, uuid: u, name: username, overridden: guard.overridden === true }
+}
+
+module.exports = { createAuth, offlineUuid, isOfflineUuid, offlineGuard, validateSender }

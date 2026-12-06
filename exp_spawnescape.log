@@ -31,9 +31,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'
@@ -46,9 +46,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'
@@ -61,9 +61,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'
@@ -76,9 +76,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'
@@ -92,9 +92,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'
@@ -107,9 +107,9 @@ Error: write ECONNRESET
     at writeOrBuffer (node:internal/streams/writable:574:12)
     at _write (node:internal/streams/writable:503:10)
     at Writable.write (node:internal/streams/writable:512:10)
-    at Framer.ondata (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
+    at Framer.ondata (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:707:22)
     at Framer.emit (node:events:514:28)
-    at addChunk (C:\Users\Mancato\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
+    at addChunk (~\Documents\Github\minecraft-agent\bot\node_modules\readable-stream\lib\internal\streams\readable.js:323:12) {
   errno: -4077,
   code: 'ECONNRESET',
   syscall: 'write'

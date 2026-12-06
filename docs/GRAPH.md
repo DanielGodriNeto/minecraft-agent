@@ -288,7 +288,7 @@ graph LR
 
 ## (c) Fluxo de execucao: chat do jogo ate o objetivo
 
-Caminho real do runtime (`bot/bot.js`). Comandos aceitos hoje: `!get diamond N|max`, `!store [x y z]`, `!status`, `!come`, `!stop`.
+Caminho real do runtime (`bot/bot.js`), no modo padrao (sem `CHAT_V2=1`). Comandos aceitos hoje: `!get diamond N|max`, `!store [x y z]`, `!status`, `!come`, `!stop`. Com `CHAT_V2=1`, o chat tambem aceita ordens em PT/EN pelo parser de `bot/chat/parse.js` (ver secao g); a partir de `resolveCommand` o fluxo e o mesmo (`handleCommand`, `startObjective`).
 
 ```mermaid
 flowchart TD
@@ -308,9 +308,9 @@ flowchart TD
 ```
 
 Notas:
-- O dono e checado antes do parser. Com servidor online, o UUID precisa bater com `OWNER_UUID`. Nome so vale se `ALLOW_OFFLINE_OWNER=1` (UUID v3, servidor offline).
+- No modo padrao, o dono e checado antes do parser. Com servidor online, o UUID precisa bater com `OWNER_UUID`. Nome so vale se `ALLOW_OFFLINE_OWNER=1` (UUID v3, servidor offline).
 - `startObjective` chama `stopObjective` antes de começar outro objetivo e espera o anterior terminar (`objectivePromise`).
-- O parser de linguagem natural de `bot/chat/parse.js` tem rate limiter e nao entra neste fluxo (ver secao g).
+- O parser de linguagem natural de `bot/chat/parse.js` (com rate limiter) nao entra no modo padrao. Com `CHAT_V2=1`, `resolveCommand` em `bot/bot.js` chama `parseChat` antes de `parseCommand`; `!store` e o `!get` acima do limite continuam vindo de `commands.js` (ver secao g).
 
 ## (d) Fluxo de avaliacao A/B
 
@@ -357,24 +357,24 @@ Notas:
 
 - **Adicionar um comando do chat:** `bot/commands.js` (`parseCommand`, novo `case`) e `bot/bot.js` (`handleCommand`). Teste em `tests/commands.test.js`.
 - **Adicionar uma skill:** escrever a funcao em `bot/skills.js` e registrar no objeto `SKILLS` (mesmo arquivo, perto da linha 1677). O planner so a usa se `bot/planner.js` (`nextAction` e as funcoes de passo) a devolver como `{ skill, args }`. Testes em `tests/skills_units.test.js` e `tests/skills.test.js` (live).
-- **Adicionar um item coletavel:** a fonte de bloco fica em `SOURCES` de `bot/planner.js` (hoje `log`, `stone`, `raw_iron`, `diamond`) e em `GROUPS` para grupos de blocos. Para o chat aceitar o item, incluir no `ITEMS` de `bot/commands.js` (hoje so `diamond`). Teste em `tests/planner.test.js`.
-- **Mudar autorizacao e whitelist do dono:** `isOwner` e `parseCommand` em `bot/commands.js`; variaveis `OWNER`, `OWNER_UUID`, `ALLOW_OFFLINE_OWNER` lidas em `authFromEnv` (`bot/bot.js`). A lista de donos e o pareamento por whisper estao em `bot/chat/auth.js`, que nao e usado pelo bot hoje. Nomes de bots de teste (Bot0..Bot15) ficam em `MAX_BOTS` de `bot/eval.js`.
-- **Mudar rate-limit:** `createRateLimiter` em `bot/chat/parse.js` (padrao `minIntervalMs = 2000`). Hoje o rate limit nao e aplicado no runtime; para ligar, `bot/bot.js` precisa passar por ele antes de `parseCommand`.
+- **Adicionar um item coletavel:** a fonte de bloco fica em `SOURCES` de `bot/planner.js` (hoje `log`, `stone`, `raw_iron`, `diamond`) e em `GROUPS` para grupos de blocos. Para o chat aceitar o item no modo padrao, incluir no `ITEMS` de `bot/commands.js` (hoje so `diamond`). Com `CHAT_V2=1`, o item precisa estar em `CHAT_ITEMS` de `bot/items.js`, e so executa se estiver em `EXECUTABLE` (hoje so `diamond`). Teste em `tests/planner.test.js`.
+- **Mudar autorizacao e whitelist do dono:** `isOwner` e `parseCommand` em `bot/commands.js`; variaveis `OWNER`, `OWNER_UUID`, `ALLOW_OFFLINE_OWNER` lidas em `authFromEnv` (`bot/bot.js`). Com `CHAT_V2=1`, a checagem por UUID e o pareamento por whisper ficam em `bot/chat/auth.js` (`createAuth`, ligado em `chatV2Auth` de `bot/bot.js`). Ele guarda um unico dono (`OWNER_UUID` ou o pareado, salvo em `CHAT_OWNER_STORE`), nao uma lista de donos. Nomes de bots de teste (Bot0..Bot15) ficam em `MAX_BOTS` de `bot/eval.js`.
+- **Mudar rate-limit:** `createRateLimiter` em `bot/chat/parse.js` (padrao `minIntervalMs = 2000`). Ele e aplicado no runtime somente com `CHAT_V2=1`: `wireChatV2` em `bot/bot.js` cria o limiter e o passa a `parseChat`. No modo padrao nao ha rate limit.
 
 ## (g) Pontos de extensao planejados
 
 Marcados como NAO EXISTEM no runtime (ou existem so como peca isolada):
 
-- **Ordens em PT e EN:** NAO EXISTE no runtime. `bot/chat/parse.js` tem um parser de linguagem natural, mas `bot/bot.js` nao o chama. Os comandos atuais sao so `!` em ingles.
-- **Madeira e ferro:** PARCIAL. `planner.js` ja tem `SOURCES.log`, `SOURCES.raw_iron` e `GROUPS.planks`, mas `commands.js` so aceita `diamond` no `ITEMS`. Falta a ponte chat, objetivo e craft/smelt.
-- **Allowlist por UUID (varios donos):** NAO EXISTE. Hoje ha um unico `OWNER_UUID`. `bot/chat/auth.js` tem lista de donos e pareamento, mas nao esta ligado.
-- **Fila de ordens:** NAO EXISTE. `!get` novo para o objetivo atual (`stopObjective`). A fila que existe e a de experimentos (`docs/night-queue.md`), que nao e de ordens do chat.
-- **Rate-limit no chat:** EXISTE como peca (`createRateLimiter`), NAO esta ligado ao `bot.js`.
+- **Ordens em PT e EN:** EXISTEM so com `CHAT_V2=1` (desligado por padrao). `bot/chat/parse.js` interpreta ordens em PT e EN (verbos em `bot/chat/verbs.json`, aliases em `bot/goals/goals.json`, ex.: `pega diamante`, `estado`, `pare`), e `bot/bot.js` chama `parseChat` via `resolveCommand`. Sem a flag, os unicos comandos sao os `!` em ingles de `bot/commands.js`. Cobertura: testes unitarios em `tests/chat_parse.test.js`; smoke ao vivo em `scripts/smoke_chat_v2.js`.
+- **Madeira e ferro:** PARCIAL. `planner.js` tem `SOURCES.log`, `SOURCES.raw_iron` e `GROUPS.planks`, e `bot/items.js` lista como itens de chat `log`, `cobblestone`, `raw_iron`, `iron_ingot` e `diamond`. Com `CHAT_V2=1` o parser os reconhece, mas `bot/bot.js` so executa diamond (os outros recebem resposta de recusa, `unsupportedReply`). `commands.js` aceita so `diamond` no `ITEMS`. Falta o objetivo executavel para os demais itens e o craft/smelt.
+- **Allowlist por UUID (varios donos):** NAO EXISTE. Ha um unico dono: `OWNER_UUID` ou o dono pareado por whisper (`CHAT_AUTH=pairing`, guardado em `CHAT_OWNER_STORE`). `bot/chat/auth.js` cuida disso e so e ligado ao `bot.js` com `CHAT_V2=1`.
+- **Fila de ordens:** NAO EXISTE. `!get` novo para o objetivo atual (`stopObjective`). A fila que existe e a de experimentos (`docs/night-queue.md`), que nao e de ordens do chat. (`bot/chat/queue.js` existe so no working tree, nao commitado; nao conta para o HEAD.)
+- **Rate-limit no chat:** EXISTE (`createRateLimiter`) e e ligado ao `bot.js` somente com `CHAT_V2=1`; no modo padrao nao ha rate limit.
 
 ## Observacoes da analise do grafo
 
 - `package.json` e os scripts `npm test` ficam em `bot/`, nao na raiz; o `slots.json` tambem fica em `bot/`. Por isso o script `graph` foi colocado em `bot/package.json`.
-- Dois sistemas de chat coexistem: `commands.js` (usado) e `chat/parse.js` + `chat/auth.js` + `goals/` (so testes). Antes de mexer no chat, confirmar qual e o caminho que vale.
+- Dois sistemas de chat coexistem: `commands.js` (padrao, sempre ativo) e `chat/parse.js` + `chat/auth.js` (ligados por `bot.js` so com `CHAT_V2=1`, desligado por padrao). `parse.js` le `goals/goals.json` direto; `goals/expand.js` nao e chamado por ele no HEAD. Antes de mexer no chat, confirmar qual caminho vale (`CHAT_V2`).
 - `worker.js` requer `eval.js` de forma preguicosa e `eval.js` requer `worker.js`: dependencia circular, contornada com o `require` dentro da funcao.
 - `bot/skills.js` (1751 linhas) e o maior modulo e concentra 17 skills; quase todo o resto depende dele via `agent.js` e `bot.js`.
 - `CLAUDE.md` manda ler `docs/MEMORY.md` e `docs/ROADMAP.md`; no momento da analise, os dois ainda nao existiam em `docs/`.

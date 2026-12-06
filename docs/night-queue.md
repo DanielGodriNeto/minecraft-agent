@@ -16,4 +16,4 @@ Marks: `[ ]` waiting, `[~]` running, `[x]` done (results in docs/night-log.md an
 - [x] s1-sidestep-c | 200 271 12 6 5 | gift=s1;gift=s1,hazardSidestep=true
 - [x] s4-switches | 100 159 12 6 5 | gift=s4;gift=s4,localSurface=true;gift=s4,stationAbove=true;gift=s4,recovery=true;gift=s4,earlyBank=true
 - [x] s2-switches | 100 159 12 6 5 | gift=s2;gift=s2,shaft=true;gift=s2,spawnEscape=true;gift=s2,spawnWalk=true;gift=s2,nightDeep=true
-- [~] s1-vein | 100 159 12 6 5 | gift=s1;gift=s1,veinScan=true
+- [x] s1-vein | 100 159 12 6 5 | gift=s1;gift=s1,veinScan=true

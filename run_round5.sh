@@ -1,5 +1,5 @@
 #!/bin/bash
-cd /c/Users/Mancato/Documents/Github/minecraft-agent/bot
+cd ~/Documents/Github/minecraft-agent/bot
 run(){ TRACELOG=1 ARMS="$1" node eval.js $2 $3 12 60 auto > ../exp_$4.log 2>&1; git checkout -- ../server/diamonds.properties; }
 run "veinScan=0;veinScan=1" 488 535 veinscan_ext
 run "spawnWalk=0;spawnWalk=1" 488 535 spawnwalk

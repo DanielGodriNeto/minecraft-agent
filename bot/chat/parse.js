@@ -15,6 +15,10 @@ const MAX_WORDS = new Set(['todos', 'todas', 'tudo', 'max', 'maximo', 'maximum',
 const NUMBER_WORDS = { um: 1, uma: 1, one: 1, dois: 2, duas: 2, two: 2, tres: 3, three: 3, quatro: 4, four: 4, cinco: 5, five: 5,
   seis: 6, six: 6, sete: 7, seven: 7, oito: 8, eight: 8, nove: 9, nine: 9, dez: 10, ten: 10 }
 const DIGITS = /^x?(\d+)x?$/
+// Token cap: longer lines never reach fuzzy matching (DoS). Stop still works; the reply is only for owners.
+const MAX_TOKENS = 40
+const TOO_LONG_REPLY = 'ordem longa demais, resuma'
+const OVERCAP = { kind: 'overcap' } // internal sentinel from parseGoal
 
 const tokenize = s => normalize(s).match(/[a-z0-9_]+/g) ?? []
 
@@ -76,7 +80,8 @@ function parseGoal(tokens, goals) {
   const found = matchItem(rest, goals)
   if (!found) return null
   const n = count ?? (found.plural ? 'max' : 1)
-  if (n !== 'max' && (!Number.isInteger(n) || n < 1 || n > MAX_COUNT)) return null
+  if (n !== 'max' && Number.isInteger(n) && n > MAX_COUNT) return OVERCAP
+  if (n !== 'max' && (!Number.isInteger(n) || n < 1)) return null
   return { kind: 'goal', item: found.item, count: n }
 }
 
@@ -100,9 +105,11 @@ function classify(tokens, text, goals) {
   const lead = start < 0 ? [] : tokens.slice(start)
   const head = lead[0]
   if (STOP_ANY.has(head) || head === 'para') return { kind: 'stop' }
+  if (tokens.length > MAX_TOKENS) return { kind: 'unknown', text, reason: 'toolong' }
   const joined = `${lead.join(' ')} `
   if (STATUS_PHRASES.some(p => joined.startsWith(`${p} `))) return { kind: 'status' }
   const goal = GOAL_VERBS.has(head) ? parseGoal(lead, goals) : null
+  if (goal === OVERCAP) return { kind: 'unknown', text, reason: 'overcap' }
   if (goal) return goal
   if (COME_FIRST.has(head) || head === 'aqui') return { kind: 'come' }
   return { kind: 'unknown', text }
@@ -133,4 +140,4 @@ function parseChat({ sender, text, botName, owners, isOwner, limiter, whisper = 
   return intent
 }
 
-module.exports = { parseChat, createRateLimiter, editDistance }
+module.exports = { parseChat, createRateLimiter, editDistance, MAX_TOKENS, MAX_COUNT, TOO_LONG_REPLY }

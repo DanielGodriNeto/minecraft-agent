@@ -297,3 +297,16 @@ deaths: control mean 0.17
 **Verdict s2-switches: DISCARD all four.** shaft, spawnEscape, spawnWalk, nightDeep on the descent scenario: no CI clears 0 on firstSec/bankSec/banked/deaths (best: nightDeep firstSec -17 s [-44,8], banked +0.06 [-0.04,0.18]). The queue is empty; no new hypothesis queued after the morning report, the user is back and decides what is next.
 
 **Decision (user, 2026-10-22):** H4 sight-line / buried-ore search is allowed (the old "no x-ray" rule is lifted for experiments; `veinScan` was built but never measured). View 4 / heap 2 is OK as default for scenario runs only.
+
+## s1-vein (2026-10-22 10:32) arms: gift=s1;gift=s1,veinScan=true
+control gift=s1: n=60, scenarios s1
+minedPer100: control mean 0.76
+  gift=s1,veinScan=true: 48 pairs, diff 0.64 [-0.05, 1.33] holm p=0.000
+firstSec: control mean 256.34
+  gift=s1,veinScan=true: 48 pairs, diff -156.21 [-194.78, -115.11] holm p=0.000
+bankSec: control mean 322.55
+  gift=s1,veinScan=true: 48 pairs, diff -25.41 [-48.93, -1.38] holm p=0.111
+banked: control mean 0.15
+  gift=s1,veinScan=true: 48 pairs, diff 0.35 [0.19, 0.50] holm p=0.000
+deaths: control mean 0.20
+  gift=s1,veinScan=true: 48 pairs, diff 0.10 [-0.04, 0.25] holm p=0.267

@@ -1,0 +1,7 @@
+{
+  "players": [
+    { "uuid": "00000000-0000-0000-0000-000000000001", "name": "EXEMPLO_DONO", "role": "owner" },
+    { "uuid": "00000000-0000-0000-0000-000000000002", "name": "EXEMPLO_OPERADOR", "role": "operator" },
+    { "uuid": "00000000-0000-0000-0000-000000000003", "name": "EXEMPLO_JOGADOR", "role": "player" }
+  ]
+}

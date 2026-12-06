@@ -1,6 +1,6 @@
 const { test } = require('node:test')
 const assert = require('node:assert')
-const { parseChat, createRateLimiter } = require('../bot/chat/parse.js')
+const { parseChat, createRateLimiter, MAX_TOKENS, MAX_COUNT, TOO_LONG_REPLY } = require('../bot/chat/parse.js')
 
 const base = { botName: 'Bot', owners: ['Owner'] }
 const say = (text, sender = 'Owner', extra = {}) => parseChat({ ...base, sender, text, ...extra })
@@ -58,7 +58,7 @@ const CASES = [
   ['Bot, não pegue diamantes', { kind: 'unknown', text: 'Bot, não pegue diamantes' }],
   ["Bot, don't stop mining", { kind: 'unknown', text: "Bot, don't stop mining" }],
   ['Bot, pegue 0 diamantes', { kind: 'unknown', text: 'Bot, pegue 0 diamantes' }],
-  ['Bot, pegue 99999 diamantes', { kind: 'unknown', text: 'Bot, pegue 99999 diamantes' }],
+  ['Bot, pegue 99999 diamantes', { kind: 'unknown', text: 'Bot, pegue 99999 diamantes', reason: 'overcap' }],
   ['Bot', { kind: 'unknown', text: 'Bot' }],
 ]
 
@@ -120,4 +120,44 @@ test('isOwner predicate takes precedence over owners', () => {
   const isOwner = s => s === 'Real'
   assert.equal(say('bot stop', 'Owner', { isOwner }).kind, 'ignore') // in owners but fails predicate
   assert.equal(say('bot stop', 'Real', { isOwner }).kind, 'stop') // not in owners but passes
+})
+
+test('chat: over-cap order is flagged so the bot can answer (not silently ignored)', () => {
+  assert.deepStrictEqual(say(`Bot, colete diamante ${MAX_COUNT + 1}`), { kind: 'unknown', text: `Bot, colete diamante ${MAX_COUNT + 1}`, reason: 'overcap' })
+  assert.deepStrictEqual(say(`Bot, colete diamante ${MAX_COUNT}`), goal('diamond', MAX_COUNT))
+})
+
+test('chat: lines over the token cap are refused with a reason, stop still works', () => {
+  const long = 'Bot, pegue ' + 'diamante '.repeat(MAX_TOKENS)
+  assert.deepStrictEqual(say(long), { kind: 'unknown', text: long.trim(), reason: 'toolong' })
+  assert.equal(TOO_LONG_REPLY, 'ordem longa demais, resuma')
+  assert.equal(say('Bot, pare ' + 'x '.repeat(200)).kind, 'stop')
+  const atCap = 'Bot, pegue ' + 'diamante '.repeat(MAX_TOKENS - 1)
+  assert.notEqual(say(atCap).reason, 'toolong')
+})
+
+test('chat: 0 ordens em 50 frases neutras (PT e EN, sem verbo de comando)', () => {
+  const neutral = [
+    'Bot, eu colhi madeira ontem', 'Bot, hoje o dia estava bonito', 'Bot, eu fui para casa cedo',
+    'Bot, a madeira da casa é de carvalho', 'Bot, minha picareta quebrou ontem', 'Bot, o servidor reiniciou de madrugada',
+    'Bot, a noite foi muito longa', 'Bot, eu gosto de diamante bonito', 'Bot, ontem encontrei uma vaca perto do rio',
+    'Bot, acho que vai chover amanhã', 'Bot, obrigado pela ajuda de ontem', 'Bot, tudo certo por aqui',
+    'Bot, meu amigo chegou agora', 'Bot, a casa do vizinho tem janela azul', 'Bot, que legal esse seu projeto',
+    'Bot, sim, eu concordo com você', 'Bot, a madeira molhada não queima', 'Bot, eu pensei em comprar pão',
+    'Bot, o ferro do forno esfriou', 'Bot, ontem a gente jogou bola na praça', 'Bot, nossa equipe venceu o jogo',
+    'Bot, a lua está linda hoje', 'Bot, eu li um livro interessante', 'Bot, o céu ficou roxo no fim da tarde',
+    'Bot, bom dia pessoal',
+    'Bot, I collected wood yesterday', 'Bot, the server restarted last night', 'Bot, I went to the store earlier',
+    'Bot, that was a really long day', 'Bot, I think it will rain tomorrow', 'Bot, thanks for the help earlier',
+    'Bot, we won the game last week', 'Bot, my pickaxe broke yesterday', 'Bot, the sky looks great today',
+    'Bot, I read an interesting book', 'Bot, they built a house near the river', 'Bot, good morning everyone',
+    'Bot, I love this weather', 'Bot, yesterday I saw a cow near the river', 'Bot, so the team finished early today',
+    'Bot, nice work on the farm', 'Bot, the furnace was hot all day', 'Bot, I had lunch with friends',
+    'Bot, honestly that was funny', 'Bot, sounds good to me', 'Bot, the diamonds in that museum are famous',
+    'Bot, I always wanted a dog', 'Bot, lol that was wild', 'Bot, the weather is nice and warm',
+    'Bot, hope you are doing well',
+  ]
+  assert.equal(neutral.length, 50)
+  const orders = neutral.map(t => [t, say(t).kind]).filter(([, k]) => ['goal', 'stop', 'status', 'come'].includes(k))
+  assert.deepStrictEqual(orders, [])
 })

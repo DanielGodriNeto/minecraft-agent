@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { createAuth } = require('../bot/chat/auth.js')
+const { createAuth, offlineUuid: offU, offlineGuard, validateSender } = require('../bot/chat/auth.js')
 
 const U1 = '11111111-1111-1111-1111-111111111111'
 const U2 = '22222222-2222-2222-2222-222222222222'
@@ -197,4 +197,51 @@ test('state file is written atomically with no temp leftovers', () => {
   const files = fs.readdirSync(path.dirname(storePath))
   assert.ok(files.every(f => !f.endsWith('.tmp')), files.join())
   assert.ok(files.length >= 1)
+})
+
+test('F3.3 validateSender: nome sozinho nunca basta; precisa de bot.players com o mesmo uuid e uuid na allowlist', () => {
+  const players = { Alice: { username: 'Alice', uuid: U1 } }
+  const allowlist = [{ uuid: U1, role: 'owner', name: 'Alice' }]
+  // sem uuid, só nome
+  assert.equal(validateSender({ players, username: 'Alice', uuid: undefined, allowlist }).decision, 'ignorar')
+  // uuid correto, na allowlist
+  const ok = validateSender({ players, username: 'Alice', uuid: U1, allowlist })
+  assert.equal(ok.decision, 'allow')
+  assert.equal(ok.role, 'owner')
+  // maiúsculas no uuid do evento também valem
+  assert.equal(validateSender({ players, username: 'Alice', uuid: U1.toUpperCase(), allowlist }).decision, 'allow')
+  // nome presente em bot.players mas uuid diferente: possível spoof, recusado
+  assert.equal(validateSender({ players, username: 'Alice', uuid: U2, allowlist }).decision, 'recusar')
+  // fora de bot.players
+  assert.equal(validateSender({ players, username: 'Bob', uuid: U2, allowlist }).decision, 'ignorar')
+  // em bot.players mas não na allowlist: ignorar (sem resposta)
+  const p2 = { Bob: { username: 'Bob', uuid: U2 } }
+  assert.equal(validateSender({ players: p2, username: 'Bob', uuid: U2, allowlist }).decision, 'ignorar')
+  // allowlist vazia: ninguém passa
+  assert.equal(validateSender({ players, username: 'Alice', uuid: U1, allowlist: [] }).decision, 'ignorar')
+})
+
+test('F3.4 offlineGuard: uuid v3 derivado do nome é recusado; só override local libera', () => {
+  const OFF = offU('Owner')
+  assert.equal(offlineGuard({ uuid: U1, allowlistActive: true, env: {} }).ok, true) // v4-like: fine
+  assert.equal(offlineGuard({ uuid: OFF, host: '127.0.0.1', allowlistActive: true, env: {} }).ok, false)
+  assert.equal(offlineGuard({ uuid: OFF, host: '127.0.0.1', allowlistActive: true, env: { ALLOW_OFFLINE_OWNER: '0' } }).ok, false)
+  assert.equal(offlineGuard({ uuid: OFF, host: '0.0.0.0', allowlistActive: true, env: { ALLOW_OFFLINE_OWNER: '1' } }).ok, false)
+  assert.equal(offlineGuard({ uuid: OFF, host: '127.0.0.1', allowlistActive: false, env: { ALLOW_OFFLINE_OWNER: '1' } }).ok, false)
+  const ov = offlineGuard({ uuid: OFF, host: '127.0.0.1', allowlistActive: true, env: { ALLOW_OFFLINE_OWNER: '1' } })
+  assert.deepEqual(ov, { ok: true, overridden: true })
+  assert.equal(offlineGuard({ uuid: 'lixo', env: {} }).ok, false)
+})
+
+test('F3.4 uuid forjado com o nome do dono é recusado em offline-mode, mesmo se estiver na allowlist', () => {
+  const OFF = offU('Owner')
+  const players = { Owner: { username: 'Owner', uuid: OFF } }
+  const allowlist = [{ uuid: OFF, role: 'owner', name: 'Owner' }]
+  const r = validateSender({ players, username: 'Owner', uuid: OFF, allowlist, host: 'mc.example.net', env: {} })
+  assert.equal(r.decision, 'recusar')
+  assert.match(r.reason, /offline/)
+  // com o override local, o mesmo caso libera (e marca como override)
+  const r2 = validateSender({ players, username: 'Owner', uuid: OFF, allowlist, host: '127.0.0.1', env: { ALLOW_OFFLINE_OWNER: '1' } })
+  assert.equal(r2.decision, 'allow')
+  assert.equal(r2.overridden, true)
 })

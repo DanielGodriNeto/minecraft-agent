@@ -1,6 +1,6 @@
 # R9: spike do Horizon como servidor alternativo
 
-Data: 2026-11-22. Pasta de trabalho: `C:\Users\Mancato\horizon-spike\` (fora do repo). Nada do repo foi alterado além deste arquivo.
+Data: 2026-11-22. Pasta de trabalho: `~\horizon-spike\` (fora do repo). Nada do repo foi alterado além deste arquivo.
 
 ## Veredito
 **Parou na etapa 2 (falha dura).** O servidor compila e sobe, mas o Mineflayer atual não entra e consertar leva bem mais de 1 h. Chance de servir para o A/B: **~3%** (r1 dizia ~5%). Paper continua como referência.
